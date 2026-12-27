@@ -1,0 +1,27 @@
+:root{color-scheme:light;--bg:#d9f0f4;--ink:#10333a;--card:#fff;--sel:#ffb627;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c232a;--ink:#e6f6f8;--card:#18404a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c232a;--ink:#e6f6f8;--card:#18404a}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo Da 2',sans-serif;line-height:1.35}
+main{max-width:600px;margin:auto;padding:8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:6px}
+h1{margin:0;font-size:1.5rem;font-weight:800}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:10px;cursor:pointer;padding:5px 8px}
+button:focus-visible{outline:3px solid var(--sel)}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0}
+#stats div{background:var(--card);border-radius:10px;padding:3px 8px;font-weight:700}
+canvas{width:100%;display:block;border-radius:16px;touch-action:pan-y}
+#mission{background:var(--sel);color:#10333a;border-radius:10px;padding:6px 10px;font-weight:700}
+#msg{min-height:2.7em;margin:5px 0}
+#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#tools button{font-size:.82rem;padding:3px}
+#tools b{display:block;font-size:1.3rem}
+#tools button[aria-pressed=true]{background:var(--sel);color:#10333a}
+dialog{background:var(--card);color:var(--ink);border:0;border-radius:16px;max-width:420px;padding:16px}
+dialog::backdrop{background:#0008}
+li{margin-bottom:5px}
+
+#tools{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:5;display:flex;overflow-x:auto;gap:6px;padding:8px;background:var(--card);border-radius:16px;box-shadow:0 -3px 14px #0004}
+#tools button{flex:0 0 74px;background:var(--bg)}
+#tools button[aria-pressed=true]{background:var(--sel);transform:translateY(-3px)}
+canvas#c{box-shadow:0 8px 24px #0004}
+#stats div{box-shadow:0 2px 6px #0002}

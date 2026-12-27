@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>নিজের শহর গড়ো</title>
+<meta name="claude:search" content="বাংলায় ত্রিমাত্রিক ধাঁচের শহর বানানোর গেম (city builder)। খেলোয়াড় রাস্তা, বাড়ি, দোকান, কারখানা ও নাগরিক সেবা বসায়, ভবন আপগ্রেড করে আর মিশন পূরণ করে। চলন্ত গাড়ি ও দিন-রাত আছে।">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+</head>
+<body>
+<main>
+<header><h1>🏙️ নিজের শহর গড়ো</h1><span><button id="help" aria-label="নিয়ম">❓</button> <button id="snd" aria-label="শব্দ">🔊</button> <button id="speed">▶ ১x</button></span></header>
+<div id="clock" style="background:#10333a;color:#fff;border-radius:10px;padding:4px 10px;margin-top:6px;font-weight:800;text-align:center"></div>
+<p style="margin:6px 0 0;display:flex;gap:5px"><input id="name" maxlength="24" placeholder="তোমার শহরের নাম দাও" style="flex:1;min-width:0;font:inherit;border-radius:10px;border:0;padding:4px 8px;background:var(--card);color:var(--ink)"><button id="mus" aria-label="সুর">🎵</button><button id="shot" aria-label="ছবি তোলো">📸</button></p>
+<p style="margin:6px 0 0;display:flex;gap:5px"><input id="pname" maxlength="16" placeholder="তোমার নাম" style="flex:1;min-width:0;font:inherit;border-radius:10px;border:0;padding:4px 8px;background:var(--card);color:var(--ink)"><button id="online">🌐 একসাথে খেলো</button></p>
+<div id="online-list" style="font-weight:700"></div>
+<div id="stats"></div>
+<div id="mission"></div>
+<p id="msg" aria-live="polite"></p>
+<p style="margin:4px 0"><button id="zoom">🔎 জুম</button></p><div style="overflow:auto"><canvas id="c" width="960" height="640" aria-label="শহরের মানচিত্র"></canvas></div>
+<p></p>
+<div id="tools"></div>
+<p><button id="reset">🔄 নতুন শহর</button></p>
+</main>
+<dialog id="rules">
+<form method="dialog" style="position:sticky;top:0;text-align:right"><button aria-label="বন্ধ করো" style="font-size:1.6rem;line-height:1;padding:4px 14px;background:#e0333c;color:#fff">✕</button></form>
+<h2 style="margin-top:0">কীভাবে খেলবে</h2>
+<ol>
+<li>নিচ থেকে একটি জিনিস বেছে মানচিত্রের খালি জমিতে চাপো।</li>
+<li>আগে ⚡ বিদ্যুৎকেন্দ্র ও 💧 পানির ট্যাংক বসাও, তারপর 🛣️ রাস্তা।</li>
+<li>🏠 বাড়ি, 🏪 দোকান, 🏭 কারখানা রাস্তার পাশে বানাও। বিদ্যুৎ ও পানিও লাগবে। মাথায় ❗ থাকলে কিছু একটা নেই।</li>
+<li>বাড়িতে মানুষ আসে। দোকান ও কারখানা চালাতে মানুষ লাগে, আর এরা টাকা আয় করে।</li>
+<li>🌳 পার্ক, 🏫 স্কুল, 🏥 হাসপাতাল সুখ বাড়ায়। বাড়ির পাশে কারখানা সুখ কমায়।</li>
+<li>⬆️ দিয়ে ভবন ৩ লেভেল পর্যন্ত বড় করো। 🔍 দিয়ে ভবনের অবস্থা দেখো।</li>
+<li>নদীর উপর 🛣️ রাস্তা বসালে সেতু হয়। 🗺️ দিয়ে নতুন জমি কেনো।</li>
+<li>বর্ষায় নদীর পাড়ে 🧱 বাঁধ দাও, আগুনের জন্য 🚒 রাখো।</li>
+<li>রাস্তা কম হলে যানজট হয়। আরও রাস্তা বা 🚌 বাস ডিপো বানাও।</li>
+<li>🏟️ স্টেডিয়াম ১০০ জনে আর ✈️ বিমানবন্দর ২৫০ জনে খোলে।</li>
+<li>বসানো ভবনের উপর আঙুল রেখে ডানে-বামে টানলে সেটা ঘুরবে। খালি জমিতে টানলে পুরো ম্যাপ ঘুরবে।</li>
+<li>🌐 চাপলে বন্ধুদের সাথে একই শহর গড়বে, টাকাও সবার এক।</li>
+<li>মিশন পূরণ করলে পুরস্কার পাবে। লক্ষ্য: ৫০০ জনের মহানগর!</li>
+</ol>
+<form method="dialog"><button>খেলা শুরু করো</button></form>
+</dialog>
+<dialog id="dem" oncancel="return false"><h2>📣 মানুষের দাবি</h2><p id="dt"></p><button id="yes">মেনে নাও</button> <button id="no">না বলো</button></dialog>
+<dialog id="pic"><form method="dialog" style="text-align:right"><button aria-label="বন্ধ করো">✕</button></form><h2 id="pt"></h2><img id="photo" alt="শহরের ছবি" style="width:100%"><p>ছবিটা চেপে ধরে রাখলে সেভ করার অপশন আসতে পারে।</p></dialog>
+<script src="script.js"></script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</body>
+</html>
+
