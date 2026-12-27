@@ -1,0 +1,16 @@
+{
+  "name": "নিজের শহর গড়ো",
+  "short_name": "শহর গড়ো",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#d9f0f4",
+  "theme_color": "#10333a",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
