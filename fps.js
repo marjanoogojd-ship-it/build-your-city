@@ -4,18 +4,18 @@ const root=document.createElement('div');root.id='fps';
 root.innerHTML=`<canvas id="gl"></canvas><canvas id="ov"></canvas>
 <div id="zone"></div>
 <div id="hud"><div id="hstats"></div><div id="hmission"></div><div id="hmsg"></div></div>
-<div id="side"><button data-a="menu" aria-label="মেনু">☰</button><button data-a="view" aria-label="দৃষ্টি">👁️</button><button data-a="speed" aria-label="গতি"><i id="hspeed">▶️</i></button><button data-a="snd" aria-label="শব্দ"><i id="hsnd">🔊</i></button><button data-a="help" aria-label="নিয়ম">❓</button></div>
-<div id="joy" aria-label="জয়স্টিক"><div id="knob"></div></div>
-<button id="jump" aria-label="লাফ"><svg viewBox="0 0 48 48" width="44" height="44" fill="#fff"><path d="M24 4 8 21h9v11h14V21h9z"/><rect x="12" y="37" width="24" height="6" rx="3"/></svg></button>
-<div id="pick" hidden><span id="ptext"></span><button id="buy">কিনো</button><button id="rot">🔄 ঘোরাও</button><button id="off">✖ বন্ধ</button></div>
+<div id="side"><button data-a="menu" aria-label="Menu">☰</button><button data-a="view" aria-label="View">👁️</button><button data-a="speed" aria-label="Speed"><i id="hspeed">▶️</i></button><button data-a="snd" aria-label="Sound"><i id="hsnd">🔊</i></button><button data-a="help" aria-label="Rules">❓</button></div>
+<div id="joy" aria-label="Joystick"><div id="knob"></div></div>
+<button id="jump" aria-label="Jump"><svg viewBox="0 0 48 48" width="44" height="44" fill="#fff"><path d="M24 4 8 21h9v11h14V21h9z"/><rect x="12" y="37" width="24" height="6" rx="3"/></svg></button>
+<div id="pick" hidden><span id="ptext"></span><button id="buy">Buy</button><button id="rot">🔄 Rotate</button><button id="off">✖ Close</button></div>
 <div id="bar"><div id="cats"></div><div id="hot"></div></div>
 <span id="ver">v4</span>`;
 document.body.append(root);
 const gl=$('gl').getContext('webgl',{antialias:true,preserveDrawingBuffer:true}),ov=$('ov').getContext('2d');
-if(!gl){root.remove();say('এই ফোনে 3D চলছে না, তাই ম্যাপ দেখানো হচ্ছে।');return}
-document.querySelector('#rules ol').innerHTML=['ফোনটা আড়াআড়ি করে ধরো।','বাঁ পাশে আঙুল রেখে টানলে ম্যান হাঁটবে, ডানের বড় বোতামে লাফাবে।','খালি জায়গা টেনে চারপাশ দেখো, দুই আঙুলে জুম করো।','নিচ থেকে জিনিস বেছে কোনো ঘরে চাপো (বাছাই), আবার চাপো (বসবে)।','আগে ⚡ বিদ্যুৎ ও 💧 পানি, তারপর 🛣️ রাস্তা, তারপর রাস্তার পাশে 🏠 বাড়ি।','ভুলে কিছু যেন না বসে: বাছাই করা বোতামে আবার চাপো বা ✖ বন্ধ চাপো।','🛠️ কাজ থেকে আপগ্রেড, তথ্য, ভাঙা আর যত ইচ্ছা জমি কেনা যায়।','🚌 বাস ডিপো বা 🚸 স্কুল বাস রাস্তার পাশে বসাও। রাস্তা দিয়ে দোকান বা স্কুলের সাথে জোড়া থাকলে, ১০ জন বাসিন্দা হলে বাস নিজে চলবে।','☰ মেনুতে নাম, ছবি, সুর আর নতুন শহর আছে।'].map(t=>`<li>${t}</li>`).join('');
+if(!gl){root.remove();say('3D does not work on this phone, so the map is shown.');return}
+document.querySelector('#rules ol').innerHTML=['Hold your phone sideways.','Drag on the left to walk, tap the big button on the right to jump.','Drag empty space to look around, pinch to zoom.','Pick an item below, tap a tile to select it, tap again to build.','First ⚡ power and 💧 water, then 🛣️ roads, then 🏠 houses beside the road.','To avoid mistakes, tap the chosen button again or tap ✖ Close.','🛠️ Tools has upgrade, info, demolish and unlimited land.','🚌 Place a bus depot or 🚸 school bus beside a road. If roads link it to a shop or school, the bus runs once you have 10 residents.','☰ The ☰ menu has name, photo, music and new city.'].map(t=>`<li>${t}</li>`).join('');
 const menu=document.createElement('dialog');menu.id='menu';
-menu.innerHTML='<form method="dialog" style="text-align:right"><button aria-label="বন্ধ করো">✕</button></form>';
+menu.innerHTML='<form method="dialog" style="text-align:right"><button aria-label="Close">✕</button></form>';
 menu.append($('name').parentNode,$('pname').parentNode,$('online-list'),$('reset').parentNode);
 document.body.append(menu);
 /* ---------- WebGL ---------- */
@@ -202,13 +202,13 @@ function traffic(dt){
 const depots=new Map();let depotN=N,signs=[];
 const mid=i=>[i%N+.5,(i/N|0)+.5];
 function route(from,kinds){
-  const start=near(from).filter(j=>is(j,'road'));if(!start.length)return {why:'পাশে রাস্তা দাও'};
-  if(!kinds.some(k=>count(k)))return {why:kinds[0]==='school'?'স্কুল বানাও':'দোকান বা কারখানা বানাও'};
+  const start=near(from).filter(j=>is(j,'road'));if(!start.length)return {why:'Put a road beside it'};
+  if(!kinds.some(k=>count(k)))return {why:kinds[0]==='school'?'Build a school':'Build a shop or factory'};
   const back=new Map(start.map(j=>[j,-1])),queue=[...start];
   for(let h=0;h<queue.length;h++){const j=queue[h],goal=near(j).find(k=>s.c[k]&&kinds.includes(s.c[k].t));
     if(goal!==undefined){const path=[];for(let q=j;q>=0;q=back.get(q))path.unshift(q);return {path,goal}}
     for(const k of near(j))if(is(k,'road')&&!back.has(k)){back.set(k,j);queue.push(k)}}
-  return {why:'রাস্তা জোড়া লাগাও'};
+  return {why:'Connect the road'};
 }
 function person(x,z,k,uniform,scale=1){const o=at(x,0,z,0),col=uniform?'#f4f4f4':['#e8453f','#2457c5','#f4a300','#8e44ad','#118a5a'][k%5],sw=Math.sin(Date.now()/90+k)*.035;
   o.box(-.03,0,sw,.045*scale,.12*scale,.055,uniform?'#1d3a6e':'#333');o.box(.03,0,-sw,.045*scale,.12*scale,.055,uniform?'#1d3a6e':'#333');
@@ -234,12 +234,12 @@ function buses(dt){
     const park={x:front[0]-dir[0]*.17,z:front[1]-dir[1]*.17,a:Math.atan2(dir[1],-dir[0])};
     let bus=road===undefined?null:park,why=d.info.why;
     if(d.state==='wait'){
-      if(s.p<10)why='১০ জন বাসিন্দা লাগবে';
+      if(s.p<10)why='Needs 10 residents';
       else if(!why){d.clock+=step;if(d.line.length<cap&&d.clock>.8){d.clock=0;d.line.push({w:0})}}
       for(const m of d.line)m.w=Math.min(1,m.w+step*.55);
       if(!why&&d.line.length===cap&&d.line.every(m=>m.w===1)){d.state='board';d.t=0}
-    }else if(d.state==='board'){d.t+=step;if(d.t>=1.6){const go=route(i,kinds);if(go.path){d.path=go.path;d.goal=go.goal;d.riders=d.line.length;d.line=[];d.t=0;d.state='go';say(school?'🚸 স্কুল বাস ছাড়ল!':'🚌 বাস ছাড়ল!')}else{d.state='wait';d.info=go}}}
-    else if(d.state==='go'){d.t+=step*1.5;bus=along(d.path,d.t,1);if(d.t>=d.path.length-1){d.t=d.path.length-1;d.state='drop';d.clock=0;say(school?'🏫 স্কুলের সামনে ছাত্ররা নামছে।':'🚏 যাত্রীরা নামছে।')}}
+    }else if(d.state==='board'){d.t+=step;if(d.t>=1.6){const go=route(i,kinds);if(go.path){d.path=go.path;d.goal=go.goal;d.riders=d.line.length;d.line=[];d.t=0;d.state='go';say(school?'🚸 The school bus has left!':'🚌 The bus has left!')}else{d.state='wait';d.info=go}}}
+    else if(d.state==='go'){d.t+=step*1.5;bus=along(d.path,d.t,1);if(d.t>=d.path.length-1){d.t=d.path.length-1;d.state='drop';d.clock=0;say(school?'🏫 Students are getting off at school.':'🚏 Passengers are getting off.')}}
     else if(d.state==='drop'){bus=along(d.path,d.t,1);d.clock+=step;if(d.riders&&d.clock>.45){d.clock=0;d.riders--;d.out.push({w:0,x:bus.x,z:bus.z,k:d.riders})}if(!d.riders&&!d.out.length&&d.clock>.8){d.state='back';d.clock=0}}
     else{d.t-=step*1.5;bus=along(d.path,d.t,-1);if(d.t<=0){d.state='wait';d.path=null;d.clock=0}}
     /* আঁকা */
@@ -248,7 +248,7 @@ function buses(dt){
       else person(from[0]+(q[0]-from[0])*m.w,from[1]+(q[1]-from[1])*m.w,n,school)});
     if(d.out.length){const g=mid(d.goal);for(const m of d.out){m.w+=step*.6;person(m.x+(g[0]-m.x)*m.w*.72,m.z+(g[1]-m.z)*m.w*.72,m.k,school)}d.out=d.out.filter(m=>m.w<1)}
     if(bus){busBody(bus.x,bus.z,bus.a,school,d.state==='wait'?0:d.state==='board'?Math.floor(d.t*4):d.riders||0);d.pos=bus}
-    signs.push({x:here[0],y:bh(c)+.55,z:here[1],text:d.state==='wait'?(why?'⚠️ '+why:`🧍 ${bn(d.line.length)}/${bn(cap)}`):d.state==='drop'?'🚏 নামছে':d.state==='back'?'↩️ ফিরছে':'🚌 চলছে'});
+    signs.push({x:here[0],y:bh(c)+.55,z:here[1],text:d.state==='wait'?(why?'⚠️ '+why:`🧍 ${bn(d.line.length)}/${bn(cap)}`):d.state==='drop'?'🚏 Getting off':d.state==='back'?'↩️ Returning':'🚌 Running'});
   });
   for(const i of depots.keys())if(!live.has(i))depots.delete(i);
 }
@@ -342,13 +342,13 @@ addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{keys={};fingers.clear();release()});
 
 /* ---------- সাজানো টুলবার ---------- */
-const CATS=[['🏘️','নির্মাণ',['road','house','shop','factory','park','mosque']],['💡','সেবা',['power','water','school','hospital','fire','dam','bus','sbus']],['🏆','বড়',['minar','stadium','airport']],['🛠️','কাজ',['up','info','del','land']]];
+const CATS=[['🏘️','Build',['road','house','shop','factory','park','mosque']],['💡','Services',['power','water','school','hospital','fire','dam','bus','sbus']],['🏆','Big',['minar','stadium','airport']],['🛠️','Tools',['up','info','del','land']]];
 let cat=0;
 function bar(){
   $('cats').innerHTML='';$('hot').innerHTML='';
   CATS.forEach(([e,n],k)=>{const b=document.createElement('button');b.textContent=e+' '+n;b.setAttribute('aria-pressed',k===cat);b.onclick=()=>{cat=k;bar()};$('cats').append(b)});
   for(const k of CATS[cat][2]){const b=document.createElement('button');b.dataset.g=cat;b.setAttribute('aria-pressed',k===tool);
-    b.innerHTML=`<b>${T[k][0]}</b>${T[k][1]}<small>${T[k][2]?'৳'+bn(T[k][2])+(k==='road'?' · সেতু ৳'+bn(100):''):'&nbsp;'}</small>`;
+    b.innerHTML=`<b>${T[k][0]}</b>${T[k][1]}<small>${T[k][2]?'৳'+bn(T[k][2])+(k==='road'?' · Bridge ৳'+bn(100):''):'&nbsp;'}</small>`;
     b.onclick=()=>{tool=tool===k?null:k;sel=null;bar()};$('hot').append(b)}
 }
 [...$('tools').children].forEach((b,i)=>b.dataset.g=CATS.findIndex(c=>c[2].includes(Object.keys(T)[i])));
@@ -356,7 +356,7 @@ function bar(){
 $('side').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
   release();
   if(a==='menu')menu.showModal();else if(a==='view'){first=!first;pitch=first?Math.max(pitch,-.3):Math.min(pitch,-.45)}else $(a).click()};
-$('shot').onclick=()=>{menu.close();render(performance.now(),0);$('photo').src=$('gl').toDataURL();$('pt').textContent=s.name||'আমার শহর';$('pic').showModal()};
+$('shot').onclick=()=>{menu.close();render(performance.now(),0);$('photo').src=$('gl').toDataURL();$('pt').textContent=s.name||'My city';$('pic').showModal()};
 /* পুরোনো 2D মানচিত্র আর আঁকা হয় না */
 draw=()=>{};
 document.querySelector('main').hidden=true;document.body.classList.add('in-fps');
@@ -418,7 +418,7 @@ function render(now,dt){
   if(fest()){ov.font='800 22px "Baloo Da 2",sans-serif';ov.fillStyle=night?'#fff':'#8a1022';ov.fillText(fest(),W/2,H*.3)}
   $('pick').hidden=!tool;
   if(tool){const c=sel&&s.c[sel.i],n=tool==='land'?landPrice():sel?price(sel.i):0;
-    const txt=`${T[tool][0]} ${T[tool][1]}${n?' ৳'+bn(n):''}${sel?' · আবার চাপো':''}`;if($('ptext').textContent!==txt)$('ptext').textContent=txt;
+    const txt=`${T[tool][0]} ${T[tool][1]}${n?' ৳'+bn(n):''}${sel?' · Tap again':''}`;if($('ptext').textContent!==txt)$('ptext').textContent=txt;
     $('buy').hidden=tool!=='land';$('rot').hidden=!c||c.t==='road'}
   if(now-hudAt>200){hudAt=now;hud()}
 }

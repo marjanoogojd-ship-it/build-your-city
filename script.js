@@ -1,6 +1,6 @@
-const T={road:['🛣️','রাস্তা',20],house:['🏠','বাড়ি',100],shop:['🏪','দোকান',200],factory:['🏭','কারখানা',400],power:['⚡','বিদ্যুৎ',400],water:['💧','পানি',300],park:['🌳','পার্ক',150],school:['🏫','স্কুল',350],hospital:['🏥','হাসপাতাল',500],fire:['🚒','ফায়ার',400],dam:['🧱','বাঁধ',150],bus:['🚌','বাস ডিপো',300],sbus:['🚸','স্কুল বাস',350],mosque:['🕌','মসজিদ',600],minar:['🗼','মিনার',800],stadium:['🏟️','স্টেডিয়াম',2000],airport:['✈️','বিমানবন্দর',4000],land:['🗺️','জমি কেনো'],up:['⬆️','আপগ্রেড'],info:['🔍','তথ্য'],del:['🧹','ভাঙো']};
-let N=12;const RIV=5,LOCK={stadium:100,airport:250},SE=['☀️ গ্রীষ্ম','🌧️ বর্ষা','🌾 শরৎ','❄️ শীত'],KEY='nijer-shohor-3',$=id=>document.getElementById(id);
-const bn=n=>Math.round(n).toLocaleString('bn-BD');
+const T={road:['🛣️','Road',20],house:['🏠','House',100],shop:['🏪','Shop',200],factory:['🏭','Factory',400],power:['⚡','Power',400],water:['💧','Water',300],park:['🌳','Park',150],school:['🏫','School',350],hospital:['🏥','Hospital',500],fire:['🚒','Fire',400],dam:['🧱','Dam',150],bus:['🚌','Bus depot',300],sbus:['🚸','School bus',350],mosque:['🕌','Mosque',600],minar:['🗼','Minaret',800],stadium:['🏟️','Stadium',2000],airport:['✈️','Airport',4000],land:['🗺️','Buy land'],up:['⬆️','Upgrade'],info:['🔍','Info'],del:['🧹','Demolish']};
+let N=12;const RIV=5,LOCK={stadium:100,airport:250},SE=['☀️ Summer','🌧️ Monsoon','🌾 Autumn','❄️ Winter'],KEY='nijer-shohor-3',$=id=>document.getElementById(id);
+const bn=n=>Math.round(n).toLocaleString('en-US');
 const fresh=()=>({m:3000,p:0,d:1,c:Array(N*N).fill(null),q:0,t:0,name:'',sz:8,mood:0});
 let s=fresh(),tool='road',speed=1,sound=true,armed=false,cars=[],walkers=[],hover=-1,audio;
 /* জমি কিনলে মানচিত্র বড় হয়; পুরোনো ঘরগুলো নিজের জায়গায় থাকে */
@@ -12,10 +12,10 @@ const say=t=>$('msg').textContent=t;
 const beep=(f,vol=.08,len=.18)=>{if(!sound)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+len);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+len+.02)}catch(e){}};
 const near=i=>[i-N,i+N,i%N?i-1:-1,i%N<N-1?i+1:-1].filter(j=>j>=0&&j<N*N);
 const is=(j,t)=>s.c[j]&&s.c[j].t===t;
-const river=i=>i%N===RIV,owned=i=>i%N<s.sz&&(i/N|0)<s.sz,MON=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'],DAYS=[1,8,14,16,21,26],
+const river=i=>i%N===RIV,owned=i=>i%N<s.sz&&(i/N|0)<s.sz,MON=['January','February','March','April','May','June','July','August','September','October','November','December'],DAYS=[1,8,14,16,21,26],
 date=()=>{const n=Math.floor(((s.t||0)+160)/480),m=(3+Math.floor(n/6))%12;return {d:DAYS[n%6],m,y:2027+Math.floor((3+n/6)/12)}},
 hour=()=>(8+(s.t||0)%480/20)%24,
-fest=()=>{const x=date();return x.m===3&&x.d===14?'শুভ নববর্ষ! 🎊':x.m===11&&x.d===16?'মহান বিজয় দিবস 🇧🇩':''},
+fest=()=>{const x=date();return x.m===3&&x.d===14?'Happy New Year! 🎊':x.m===11&&x.d===16?'Happy Victory Day 🇧🇩':''},
 season=()=>[3,3,3,0,0,1,1,1,1,2,2,3][date().m];
 const count=t=>s.c.filter(x=>x&&x.t===t).length;
 function calc(){
@@ -24,9 +24,9 @@ function calc(){
   s.c.forEach((x,i)=>{
     if(!x||!(x.t in on))return;
     const miss=[];
-    if(!near(i).some(j=>is(j,'road')))miss.push('রাস্তা');
-    if(pw<1)miss.push('বিদ্যুৎ');
-    if(wt<1)miss.push('পানি');
+    if(!near(i).some(j=>is(j,'road')))miss.push('Road');
+    if(pw<1)miss.push('Power');
+    if(wt<1)miss.push('Water');
     if(miss.length){why[i]=miss.join(', ');return}
     pw--;wt--;on[x.t]+=x.l;
     if(x.t==='house')dirty+=near(i).filter(j=>is(j,'factory')).length;
@@ -39,18 +39,18 @@ function calc(){
   return {happy,max,income,why,jam};
 }
 const Q=[
- ['একটি বিদ্যুৎকেন্দ্র ও পানির ট্যাংক বসাও',()=>count('power')&&count('water'),200],
- ['৪টি বাড়ি বানাও',()=>count('house')>=4,300],
- ['৪০ জন বাসিন্দা আনো',()=>s.p>=40,400],
- ['২টি দোকান খোলো',()=>count('shop')>=2,400],
- ['একটি ভবন আপগ্রেড করো',()=>s.c.some(x=>x&&x.l>1),300],
- ['সুখ ৮০% করো',()=>calc().happy>=80&&s.p>=40,500],
- ['১৫০ জনের শহর গড়ো',()=>s.p>=150,800],
- ['দৈনিক আয় ৳৫০০ করো',()=>calc().income>=500,1000],
- ['নদীতে একটি সেতু বানাও',()=>s.c.some((x,i)=>x&&river(i)),500],
- ['নতুন জমি কেনো',()=>s.sz>8,500],
- ['স্টেডিয়াম বানাও',()=>count('stadium'),1500],
- ['৫০০ জনের মহানগর গড়ো',()=>s.p>=500,3000]];
+ ['Build a power plant and a water tank',()=>count('power')&&count('water'),200],
+ ['Build 4 houses',()=>count('house')>=4,300],
+ ['Reach 40 residents',()=>s.p>=40,400],
+ ['Open 2 shops',()=>count('shop')>=2,400],
+ ['Upgrade a building',()=>s.c.some(x=>x&&x.l>1),300],
+ ['Reach 80% happiness',()=>calc().happy>=80&&s.p>=40,500],
+ ['Grow to 150 people',()=>s.p>=150,800],
+ ['Earn ৳500 a day',()=>calc().income>=500,1000],
+ ['Build a bridge on the river',()=>s.c.some((x,i)=>x&&river(i)),500],
+ ['Buy new land',()=>s.sz>8,500],
+ ['Build a stadium',()=>count('stadium'),1500],
+ ['Build a city of 500',()=>s.p>=500,3000]];
 const g=$('c').getContext('2d');
 let view=0;
 const P0=(u,v)=>[480+(u-v)*40,120+(u+v)*20];
@@ -124,7 +124,7 @@ function details(t,x,y,w,h){const top=y-h;
   if(t!=='water'&&t!=='power'){g.fillStyle='#6b4428';g.fillRect(x-5,y+w/2-15,10,13);oval(x+3,y+w/2-8,1.2,1.2,'#ffd23f')}
   if(t==='school'){oval(x-12,top+2,8,8,'#fff');g.fillStyle='#333';g.fillRect(x-13,top-3,1.5,6);g.fillRect(x-13,top+2,5,1.5)}
   if(t==='power')for(const d of [-14,8])poly([[x+d,top],[x+d+12,top-5],[x+d+18,top+1],[x+d+6,top+6]],'#2b4c7e');
-  if(t==='school'||t==='shop'||t==='hospital'){const n={school:'স্কুল',shop:'দোকান',hospital:'হাসপাতাল'}[t];g.font='bold 12px sans-serif';g.textAlign='center';const m=g.measureText(n).width+10;g.fillStyle='#10333a';g.fillRect(x-m/2,y+w/2-32,m,15);g.fillStyle='#fff';g.fillText(n,x,y+w/2-20)}
+  if(t==='school'||t==='shop'||t==='hospital'){const n={school:'School',shop:'Shop',hospital:'Hospital'}[t];g.font='bold 12px sans-serif';g.textAlign='center';const m=g.measureText(n).width+10;g.fillStyle='#10333a';g.fillRect(x-m/2,y+w/2-32,m,15);g.fillStyle='#fff';g.fillText(n,x,y+w/2-20)}
   if(t==='school'||t==='factory'){const e=top;poly([[x-w,e],[x,e+w/2],[x,e-16]],'#8e3b35');poly([[x+w,e],[x,e+w/2],[x,e-16]],'#b5504a')}
   if(t!=='water'){oval(x-w+4,y+4,6,7,'#4f9a45');oval(x+w-4,y+4,6,7,'#5aaa4c')}}
 function building(t,l,x,y,i,night){
@@ -205,32 +205,32 @@ function draw(){
   if(season()===2)for(let k=0;k<4;k++)emoji('☁️',(k*270+Date.now()/90)%1000,90+k%2*40,40);
 }
 function clock(){const x=date(),H=hour(),hh=Math.floor(H),mm=Math.floor((H-hh)*6)*10;
-  const part=hh<4?'রাত':hh<6?'ভোর':hh<12?'সকাল':hh<15?'দুপুর':hh<18?'বিকাল':hh<20?'সন্ধ্যা':'রাত';
-  $('clock').textContent=`📅 ${bn(x.d)} ${MON[x.m]} ${x.y.toLocaleString('bn-BD',{useGrouping:false})}  🕒 ${part} ${bn(hh%12||12)}:${mm?bn(mm):'০০'}`}
+  const part=hh<4?'Night':hh<6?'Dawn':hh<12?'Morning':hh<15?'Noon':hh<18?'Afternoon':hh<20?'Evening':'Night';
+  $('clock').textContent=`📅 ${bn(x.d)} ${MON[x.m]} ${x.y.toLocaleString('en-US',{useGrouping:false})}  🕒 ${part} ${bn(hh%12||12)}:${mm?bn(mm):'00'}`}
 function ui(){clock();
   const r=calc();
-  $('stats').innerHTML=[['💰 ৳',s.m],['👥 ',s.p],['😊 %',r.happy],['📈 ৳',r.income],[SE[season()]+' ',null],['🏗️ ভবন ',s.c.filter(x=>x&&x.t!=='road').length]].map(a=>`<div>${a[0]}${a[1]===null?'':bn(a[1])}</div>`).join('');
+  $('stats').innerHTML=[['💰 ৳',s.m],['👥 ',s.p],['😊 %',r.happy],['📈 ৳',r.income],[SE[season()]+' ',null],['🏗️ Buildings ',s.c.filter(x=>x&&x.t!=='road').length]].map(a=>`<div>${a[0]}${a[1]===null?'':bn(a[1])}</div>`).join('');
   const q=Q[s.q];
-  $('mission').textContent=q?`🎯 মিশন ${bn(s.q+1)}: ${q[0]} (পুরস্কার ৳${bn(q[2])})`:'🏆 সব মিশন শেষ! তুমি সেরা মেয়র।';
-  if(q&&(!net||net.host)&&q[1]()){s.m+=q[2];if(net){net.pot+=q[2];net.last+=q[2]}s.q++;say('🎉 মিশন সফল! পুরস্কার যোগ হলো।');beep(880);save();ui()}
+  $('mission').textContent=q?`🎯 Mission ${bn(s.q+1)}: ${q[0]} (reward ৳${bn(q[2])})`:'🏆 All missions done! You are the best mayor.';
+  if(q&&(!net||net.host)&&q[1]()){s.m+=q[2];if(net){net.pot+=q[2];net.last+=q[2]}s.q++;say('🎉 Mission complete! Reward added.');beep(880);save();ui()}
 }
 const landPrice=()=>1000*(s.sz-6);
 function act(i){
   const c=s.c[i];
-  const pay=n=>{if(s.m<n){say('টাকা কম। লাগবে ৳'+bn(n));beep(150);return false}s.m-=n;return true};
-  if(tool==='land'){if(net&&s.sz>=12){say('অনলাইনে আর জমি কেনা যায় না।');return}const n=landPrice();if(!pay(n))return;s.sz+=2;fit();say('🗺️ নতুন জমি কেনা হলো!');beep(900);ui();save();return}
-  if(!owned(i)){say('এই জমি এখনো তোমার না। 🗺️ জমি কেনো চাপো, তারপর মানচিত্রে চাপো।');return}
-  if(LOCK[tool]&&s.p<LOCK[tool]&&!c){say(`🔒 ${T[tool][1]} খুলবে ${bn(LOCK[tool])} জন বাসিন্দা হলে।`);return}
-  if(river(i)&&!c&&!['road','info','del','up'].includes(tool)){say('নদীতে শুধু 🛣️ রাস্তা দিয়ে সেতু বানানো যায়।');return}
-  if(tool==='info')say(!c?'খালি জমি।':`${T[c.t][1]}, লেভেল ${bn(c.l)}। ${calc().why[i]?'নেই: '+calc().why[i]:'ঠিকঠাক চলছে।'}`);
-  else if(tool==='del'){if(!c)return;s.m+=T[c.t][2]*c.l/4;s.c[i]=null;say('ভাঙা হলো।');beep(200)}
+  const pay=n=>{if(s.m<n){say('Not enough money. You need ৳'+bn(n));beep(150);return false}s.m-=n;return true};
+  if(tool==='land'){if(net&&s.sz>=12){say('Land cannot be bought online any more.');return}const n=landPrice();if(!pay(n))return;s.sz+=2;fit();say('🗺️ New land bought!');beep(900);ui();save();return}
+  if(!owned(i)){say('This land is not yours yet. Tap 🗺️ Buy land, then tap the map.');return}
+  if(LOCK[tool]&&s.p<LOCK[tool]&&!c){say(`🔒 ${T[tool][1]} unlocks at ${bn(LOCK[tool])} residents.`);return}
+  if(river(i)&&!c&&!['road','info','del','up'].includes(tool)){say('Only a 🛣️ road (bridge) can go on the river.');return}
+  if(tool==='info')say(!c?'Empty land.':`${T[c.t][1]}, level ${bn(c.l)}। ${calc().why[i]?'Missing: '+calc().why[i]:'All good.'}`);
+  else if(tool==='del'){if(!c)return;s.m+=T[c.t][2]*c.l/4;s.c[i]=null;say('Demolished.');beep(200)}
   else if(tool==='up'){
-    if(!c||c.t==='road'){say('আপগ্রেড করতে একটি ভবনে চাপো।');return}
-    if(c.t==='fire'||c.t==='dam'){say('এটির আপগ্রেড লাগে না।');return}
-    if(c.l>=3){say('এটি সর্বোচ্চ লেভেলে আছে।');return}
-    const n=T[c.t][2]*c.l;if(!pay(n))return;c.l++;say(`লেভেল ${bn(c.l)} হলো, খরচ ৳${bn(n)}`);beep(700);
-  }else if(c)say('জমি খালি নেই।');
-  else if(pay(river(i)?100:T[tool][2])){s.c[i]={t:tool,l:1,r:0,born:Date.now()};say(T[tool][1]+' তৈরি হলো।');beep(520)}
+    if(!c||c.t==='road'){say('Tap a building to upgrade it.');return}
+    if(c.t==='fire'||c.t==='dam'){say('This needs no upgrade.');return}
+    if(c.l>=3){say('It is at the highest level.');return}
+    const n=T[c.t][2]*c.l;if(!pay(n))return;c.l++;say(`level ${bn(c.l)} done, cost ৳${bn(n)}`);beep(700);
+  }else if(c)say('That tile is taken.');
+  else if(pay(river(i)?100:T[tool][2])){s.c[i]={t:tool,l:1,r:0,born:Date.now()};say(T[tool][1]+' built.');beep(520)}
   ui();save();
 }
 let drag=null;
@@ -253,23 +253,23 @@ $('c').onpointercancel=()=>drag=null;
 for(const k in T){const b=document.createElement('button');b.innerHTML=`<b>${T[k][0]}</b>${T[k][1]}${T[k][2]?' ৳'+bn(T[k][2]):''}`;b.setAttribute('aria-pressed',k===tool);b.onclick=()=>{tool=k;[...$('tools').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};$('tools').append(b)}
 function disaster(){
   const list=s.c.map((x,i)=>x&&!['road','dam','fire'].includes(x.t)?i:-1).filter(i=>i>=0);
-  if(season()===1){const v=list.filter(i=>Math.abs(i%N-RIV)===1&&!near(i).some(j=>is(j,'dam')));if(v.length){const i=v[Math.random()*v.length|0];say(`🌊 বন্যায় ${T[s.c[i].t][1]} ভেসে গেল!`);s.c[i]=null}else say('🌊 বন্যা এলো, কিন্তু শহর নিরাপদ!')}
-  else if(count('fire'))say('🔥 আগুন লেগেছিল, ফায়ার সার্ভিস নিভিয়ে দিল!');
-  else if(list.length){const i=list[Math.random()*list.length|0];say(`🔥 আগুনে ${T[s.c[i].t][1]} পুড়ে গেল! ফায়ার স্টেশন বানাও।`);s.c[i]=null}
+  if(season()===1){const v=list.filter(i=>Math.abs(i%N-RIV)===1&&!near(i).some(j=>is(j,'dam')));if(v.length){const i=v[Math.random()*v.length|0];say(`🌊 Flood! ${T[s.c[i].t][1]} washed away!`);s.c[i]=null}else say('🌊 A flood came, but the city is safe!')}
+  else if(count('fire'))say('🔥 A fire broke out, but the fire service put it out!');
+  else if(list.length){const i=list[Math.random()*list.length|0];say(`🔥 Fire! ${T[s.c[i].t][1]} burned down! Build a fire station.`);s.c[i]=null}
   beep(150);
 }
-const D=[['চাষিরা বীজের জন্য সাহায্য চায়।',300,12],['ব্যবসায়ীরা রাস্তায় বাতি চায়।',250,10],['তরুণরা খেলার উৎসব চায়।',400,15],['এলাকাবাসী খাল পরিষ্কার চায়।',200,8]];
+const D=[['Farmers want help buying seeds.',300,12],['Traders want street lights.',250,10],['Young people want a sports festival.',400,15],['Residents want the canal cleaned.',200,8]];
 function demand(){
   const d=D[Math.random()*D.length|0];
-  $('dt').textContent=d[0]+' খরচ ৳'+bn(d[1]);
-  $('yes').onclick=()=>{if(s.m>=d[1]){s.m-=d[1];s.mood=d[2];say('👏 মানুষ খুশি!')}else{s.mood=-8;say('টাকা ছিল না, মানুষ হতাশ।')}$('dem').close();ui();save()};
-  $('no').onclick=()=>{s.mood=-10;say('😠 মানুষ অসন্তুষ্ট।');$('dem').close();ui();save()};
+  $('dt').textContent=d[0]+' Cost ৳'+bn(d[1]);
+  $('yes').onclick=()=>{if(s.m>=d[1]){s.m-=d[1];s.mood=d[2];say('👏 People are happy!')}else{s.mood=-8;say('No money, people are disappointed.')}$('dem').close();ui();save()};
+  $('no').onclick=()=>{s.mood=-10;say('😠 People are unhappy.');$('dem').close();ui();save()};
   $('dem').showModal();
 }
 function talk(){const r=calc(),L=[];
-  if(r.jam)L.push('মেয়র সাহেব, রাস্তায় এত জ্যাম কেন?');if(r.happy<60)L.push('একটা পার্ক হলে ভালো হতো।');if(Object.keys(r.why).length)L.push('কিছু ভবনে সংযোগ নেই, একটু দেখবেন?');
-  if(!L.length)L.push('শহরটা দারুণ হচ্ছে!','আজ চা খেতে আসবেন, মেয়র সাহেব।','বিকেলে নৌকায় ঘুরব।');
-  say('🗣️ বাসিন্দা: “'+L[Math.random()*L.length|0]+'”');beep(440)}
+  if(r.jam)L.push('Mayor, why is there so much traffic?');if(r.happy<60)L.push('A park would be nice.');if(Object.keys(r.why).length)L.push('Some buildings are not connected, can you check?');
+  if(!L.length)L.push('The city is looking great!','Come for tea today, Mayor.','I will go boating this evening.');
+  say('🗣️ Resident: “'+L[Math.random()*L.length|0]+'”');beep(440)}
 let music=false,step=0;
 function ambient(){step++;const H=hour();
   if(music&&step%12===0)beep([262,294,330,392,440,523][Math.random()*6|0],.03,.6);
@@ -279,11 +279,11 @@ $('mus').onclick=e=>{music=!music;e.target.style.background=music?'var(--sel)':'
 try{$('pname').value=localStorage.getItem(KEY+'-player')||''}catch(e){}
 $('pname').oninput=e=>{try{localStorage.setItem(KEY+'-player',e.target.value)}catch(x){}};
 $('name').value=s.name||'';$('name').oninput=e=>{s.name=e.target.value;save()};
-$('shot').onclick=()=>{draw();$('photo').src=$('c').toDataURL();$('pt').textContent=s.name||'আমার শহর';$('pic').showModal()};
+$('shot').onclick=()=>{draw();$('photo').src=$('c').toDataURL();$('pt').textContent=s.name||'My city';$('pic').showModal()};
 const me=Math.random().toString(36).slice(2,10),chain={};
-function write(path,data){chain[path]=(chain[path]||Promise.resolve()).then(()=>net&&net.db.doc(path).set(data)).catch(()=>say('⚠️ সেভ হয়নি। তোমার হয়তো শুধু দেখার অনুমতি আছে, অথবা ইন্টারনেট নেই।'))}
+function write(path,data){chain[path]=(chain[path]||Promise.resolve()).then(()=>net&&net.db.doc(path).set(data)).catch(()=>say('⚠️ Not saved. You may have view-only access, or no internet.'))}
 const total=()=>Object.values(net.players).reduce((a,p)=>a+(p.spent||0),0);
-const meDoc=()=>write('players/'+me,{name:$('pname').value.trim()||'বন্ধু',spent:net.spent,sz:s.sz,seen:Date.now()});
+const meDoc=()=>write('players/'+me,{name:$('pname').value.trim()||'Friend',spent:net.spent,sz:s.sz,seen:Date.now()});
 function push(){
   if(!net.ready)return;
   const d=s.m-net.last;
@@ -295,32 +295,32 @@ function push(){
 function refresh(){
   const live=Object.entries(net.players).filter(([k,p])=>k===me||Date.now()-p.seen<30000);
   net.host=live.map(a=>a[0]).sort()[0]===me;
-  $('online-list').textContent='🟢 অনলাইনে: '+live.map(([k,p])=>k===me?'তুমি':p.name).join(', ');
+  $('online-list').textContent='🟢 Online: '+live.map(([k,p])=>k===me?'You':p.name).join(', ');
   s.sz=Math.max(s.sz,...Object.values(net.players).map(p=>p.sz||8));net.sz=s.sz;
   s.m=net.pot-total();net.last=s.m;ui();draw();
 }
 async function join(){
-  $('online').disabled=true;say('সংযোগ হচ্ছে…');
+  $('online').disabled=true;say('Connecting…');
   const db=window.claude?await window.claude.use('db'):null;
-  if(!db){say('অনলাইন খেলা চালু করা গেল না। সাইন ইন করে গেমের লিংকটি খোলো।');$('online').disabled=false;return}
+  if(!db){say('Online play could not start. Sign in and try again.');$('online').disabled=false;return}
   const solo=s;s=fresh();fit();cars=[];walkers=[];
   net={db,solo,players:{},tiles:Array(N*N).fill('null'),pot:3000,spent:0,last:3000,sz:8,sent:0,host:false,ready:false,off:[]};
-  const got=new Set(),ok=k=>{got.add(k);if(got.size===3&&!net.ready){net.ready=true;meDoc();say('🌐 তুমি সবার শহরে ঢুকেছ!')}if(net.ready)refresh()};
-  const fail=()=>say('⚠️ সংযোগে সমস্যা হচ্ছে।');
+  const got=new Set(),ok=k=>{got.add(k);if(got.size===3&&!net.ready){net.ready=true;meDoc();say('🌐 You joined the shared city!')}if(net.ready)refresh()};
+  const fail=()=>say('⚠️ Connection problem.');
   net.off.push(db.doc('game/state').onSnapshot(sn=>{if(sn.exists){const d=sn.data();if(!net.host){Object.assign(s,{p:d.p,d:d.d,t:d.t,q:d.q,mood:d.mood,name:d.name});s.sz=Math.max(s.sz,d.sz);net.pot=d.pot;$('name').value=d.name}}ok('s')},fail));
   net.off.push(db.collection('tiles').onSnapshot(sn=>{sn.docs.forEach(x=>{const i=+x.id,j=x.data().v;if(i>=0&&i<N*N&&j!==net.tiles[i]){net.tiles[i]=j;s.c[i]=JSON.parse(j)}});ok('t')},fail));
   net.off.push(db.collection('players').onSnapshot(sn=>{sn.docs.forEach(x=>{if(x.id!==me)net.players[x.id]=x.data();else net.players[me]={...x.data(),spent:net.spent}});ok('p')},fail));
   net.beat=setInterval(()=>{if(net.ready&&!document.hidden){meDoc();refresh()}},10000);
-  $('online').disabled=false;$('online').textContent='↩️ একার শহরে ফেরো';
+  $('online').disabled=false;$('online').textContent='↩️ Back to my own city';
 }
-function leave(){net.off.forEach(f=>f());clearInterval(net.beat);s=net.solo;net=null;fit();cars=[];walkers=[];$('name').value=s.name||'';$('online-list').textContent='';$('online').textContent='🌐 একসাথে খেলো';ui();draw()}
+function leave(){net.off.forEach(f=>f());clearInterval(net.beat);s=net.solo;net=null;fit();cars=[];walkers=[];$('name').value=s.name||'';$('online-list').textContent='';$('online').textContent='🌐 Play together';ui();draw()}
 $('online').onclick=()=>net?leave():join();
 if(!window.claude){$('online').parentNode.style.display='none';document.querySelectorAll('#rules li').forEach(l=>{if(l.textContent.includes('🌐'))l.remove()})}
 let tick=0;
 const loop=()=>{
   if(document.hidden||$('rules').open||$('dem').open||!speed)return;
   const before=date(),was=season();s.t=(s.t||0)+speed;clock();draw();
-  if(date().d!==before.d){if(season()!==was)say(SE[season()]+' শুরু হলো!'+['  গরমে বিদ্যুৎ ২০% কম।',' নদীর পাড়ে বাঁধ দাও।',' মনোরম আবহাওয়া।',' আগুন থেকে সাবধান।'][season()]);if(fest()){s.m+=500;say(fest()+' উৎসবের আয় ৳৫০০')}}
+  if(date().d!==before.d){if(season()!==was)say(SE[season()]+' has started!'+['  Power is 20% lower in the heat.',' Put dams on the riverbank.',' Lovely weather.',' Watch out for fires.'][season()]);if(fest()){s.m+=500;say(fest()+' Festival income ৳500')}}
   ambient();tick+=speed;if(tick<60)return;tick=0;
   const r=calc();s.d++;s.m=Math.max(0,s.m+r.income);
   s.p+=Math.sign(r.max-s.p)*Math.min(6,Math.abs(r.max-s.p));
@@ -332,15 +332,15 @@ const loop=()=>{
 setInterval(()=>{if(!net)return loop();
   if(!net.host){clock();draw();return}
   net.eco=true;loop();push();net.eco=false},50);
-$('speed').onclick=e=>{speed=speed===1?2:speed===2?0:1;e.target.textContent=['⏸ থামা','▶ ১x','⏩ ২x'][speed];draw()};
+$('speed').onclick=e=>{speed=speed===1?2:speed===2?0:1;e.target.textContent=['⏸ Pause','▶ 1x','⏩ 2x'][speed];draw()};
 $('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊':'🔇'};
 $('zoom').onclick=()=>{$('c').style.width=$('c').style.width==='200%'?'100%':'200%'};
 $('help').onclick=()=>$('rules').showModal();
 $('reset').onclick=e=>{
-  if(net){say('সবার শহর একা মোছা যাবে না।');return}
-  if(!armed){armed=true;e.target.textContent='সব মুছে যাবে, আবার চাপো';setTimeout(()=>{armed=false;e.target.textContent='🔄 নতুন শহর'},3000);return}
-  armed=false;e.target.textContent='🔄 নতুন শহর';s=fresh();fit();cars=[];walkers=[];$('name').value='';save();ui();draw();
+  if(net){say('The shared city cannot be erased by one player.');return}
+  if(!armed){armed=true;e.target.textContent='Everything will be erased, tap again';setTimeout(()=>{armed=false;e.target.textContent='🔄 New city'},3000);return}
+  armed=false;e.target.textContent='🔄 New city';s=fresh();fit();cars=[];walkers=[];$('name').value='';save();ui();draw();
 };
-say('স্বাগতম মেয়র! প্রথম মিশন দিয়ে শুরু করো।');
+say('Welcome, Mayor! Start with the first mission.');
 ui();draw();
 if(!s.c.some(x=>x))$('rules').showModal();
