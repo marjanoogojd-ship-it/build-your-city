@@ -11,7 +11,7 @@ const beep=(f,vol=.08,len=.18)=>{if(!sound)return;try{audio=audio||new AudioCont
 const near=i=>[i-N,i+N,i%N?i-1:-1,i%N<N-1?i+1:-1].filter(j=>j>=0&&j<N*N);
 const is=(j,t)=>s.c[j]&&s.c[j].t===t;
 const river=i=>i%N===RIV,owned=i=>i%N<s.sz&&(i/N|0)<s.sz,MON=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'],DAYS=[1,8,14,16,21,26],
-date=()=>{const n=Math.floor((s.t||0)/480),m=(3+Math.floor(n/6))%12;return {d:DAYS[n%6],m,y:2027+Math.floor((3+n/6)/12)}},
+date=()=>{const n=Math.floor(((s.t||0)+160)/480),m=(3+Math.floor(n/6))%12;return {d:DAYS[n%6],m,y:2027+Math.floor((3+n/6)/12)}},
 hour=()=>(8+(s.t||0)%480/20)%24,
 fest=()=>{const x=date();return x.m===3&&x.d===14?'শুভ নববর্ষ! 🎊':x.m===11&&x.d===16?'মহান বিজয় দিবস 🇧🇩':''},
 season=()=>[3,3,3,0,0,1,1,1,1,2,2,3][date().m];
@@ -31,9 +31,9 @@ function calc(){
   });
   let happy=Math.max(10,Math.min(100,55+sum('park')*4+on.school*7+on.hospital*8-dirty*6));
   const jam=s.p>count('road')*6+sum('bus')*100;
-  happy=Math.max(10,Math.min(100,happy+s.mood+count('minar')*6+count('stadium')*15+sum('bus')*3-(jam?12:0)));
+  happy=Math.max(10,Math.min(100,happy+s.mood+sum('minar')*6+sum('stadium')*15+sum('bus')*3-(jam?12:0)));
   const max=Math.round(on.house*12*(.5+happy/200));
-  const income=Math.round(20+s.p*happy/60+Math.min(on.shop,Math.floor(s.p/12))*30+Math.min(on.factory,Math.floor(s.p/20))*80-sum('park')*4-on.school*15-on.hospital*20+count('stadium')*150+count('airport')*(season()===3?600:400)-count('fire')*15);
+  const income=Math.round(20+s.p*happy/60+Math.min(on.shop,Math.floor(s.p/12))*30+Math.min(on.factory,Math.floor(s.p/20))*80-sum('park')*4-on.school*15-on.hospital*20+sum('stadium')*150+sum('airport')*(season()===3?600:400)-count('fire')*15);
   return {happy,max,income,why,jam};
 }
 const Q=[
@@ -223,6 +223,7 @@ function act(i){
   else if(tool==='del'){if(!c)return;s.m+=T[c.t][2]*c.l/4;s.c[i]=null;say('ভাঙা হলো।');beep(200)}
   else if(tool==='up'){
     if(!c||c.t==='road'){say('আপগ্রেড করতে একটি ভবনে চাপো।');return}
+    if(c.t==='fire'||c.t==='dam'){say('এটির আপগ্রেড লাগে না।');return}
     if(c.l>=3){say('এটি সর্বোচ্চ লেভেলে আছে।');return}
     const n=T[c.t][2]*c.l;if(!pay(n))return;c.l++;say(`লেভেল ${bn(c.l)} হলো, খরচ ৳${bn(n)}`);beep(700);
   }else if(c)say('জমি খালি নেই।');
@@ -259,7 +260,7 @@ function demand(){
   const d=D[Math.random()*D.length|0];
   $('dt').textContent=d[0]+' খরচ ৳'+bn(d[1]);
   $('yes').onclick=()=>{if(s.m>=d[1]){s.m-=d[1];s.mood=d[2];say('👏 মানুষ খুশি!')}else{s.mood=-8;say('টাকা ছিল না, মানুষ হতাশ।')}$('dem').close();ui();save()};
-  $('no').onclick=()=>{s.mood=-10;say('😠 মানুষ অসন্তুষ্ট।');$('dem').close();ui()};
+  $('no').onclick=()=>{s.mood=-10;say('😠 মানুষ অসন্তুষ্ট।');$('dem').close();ui();save()};
   $('dem').showModal();
 }
 function talk(){const r=calc(),L=[];
@@ -272,6 +273,8 @@ function ambient(){step++;const H=hour();
   if(sound&&audio&&H>5&&H<10&&step%55===0){beep(2300,.02,.08);setTimeout(()=>beep(2800,.02,.08),120)}
   if(sound&&audio&&season()===1&&step%3===0)beep(3000+Math.random()*3000,.006,.03)}
 $('mus').onclick=e=>{music=!music;e.target.style.background=music?'var(--sel)':'';if(music){sound=true;$('snd').textContent='🔊';beep(392)}};
+try{$('pname').value=localStorage.getItem(KEY+'-player')||''}catch(e){}
+$('pname').oninput=e=>{try{localStorage.setItem(KEY+'-player',e.target.value)}catch(x){}};
 $('name').value=s.name||'';$('name').oninput=e=>{s.name=e.target.value;save()};
 $('shot').onclick=()=>{draw();$('photo').src=$('c').toDataURL();$('pt').textContent=s.name||'আমার শহর';$('pic').showModal()};
 const me=Math.random().toString(36).slice(2,10),chain={};
