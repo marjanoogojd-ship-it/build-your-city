@@ -1,4 +1,4 @@
-const FILES=['./','index.html','style.css?v=3','script.js?v=3','fps.js?v=3','manifest.json','icon.svg'];
+const FILES=['./','index.html','style.css?v=4','script.js?v=4','fps.js?v=4','manifest.json','icon.svg'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open('city').then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{

@@ -70,3 +70,5 @@ body.rot dialog{transform:rotate(90deg);width:min(420px,80dvh);max-width:none;ma
 #dem button{margin:4px;padding:8px 16px;font-weight:800;background:#ffb627;color:#10333a}
 #rules form button{font-weight:800}
 #hot small{font-size:.6rem}
+#fps #pick button{padding:1px 10px;font-weight:800;font-size:.8rem}
+#fps #off{background:#e0333c;color:#fff}
