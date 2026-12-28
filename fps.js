@@ -117,7 +117,23 @@ function model(c,i,x,z){
     for(const a of [-.2,0,.2]){o.box(a,0,.285,.13,a?.2:.27,.012,a?'#5f93b8':'#2f6f58',a?1:0);o.cone(a,a?.2:.27,.29,.07,.08,'#2f9e78',4)}
     for(const a of [-.33,.33])for(const b of [-.28,.28]){o.box(a,0,b,.075,h,.075,'#efe8d4');o.box(a,h*.72,b,.11,.03,.11,'#2f9e78');o.ball(a,h+.04,b,.06,'#2f9e78');o.cone(a,h+.08,b,.015,.11,'#ffcc33')}return}
   if(t==='minar'){o.box(0,0,0,.5,.12,.3,'#ddd');for(const a of [-.14,0,.14]){const q=h*(a?.75:1);o.box(a,.12,0,.06,q,.06,'#f4f4f4')}o.box(0,h*.55,-.05,.24,.24,.02,'#e0333c');return}
-  if(t==='stadium'||t==='airport'){o.box(0,0,0,.94,.03,.94,'#9fb48f');return}
+  if(t==='stadium'){const ring=(n,rx,rz,f)=>{for(let k=0;k<n;k++){const a=k*Math.PI*2/n;f(Math.cos(a)*rx,Math.sin(a)*rz,k)}};
+    o.box(0,0,0,.96,.03,.96,'#b9bec9');o.box(0,.03,0,.56,.012,.38,'#3f9a3f');
+    for(const x of [-.25,0,.25])o.box(x,.043,0,.012,.003,.34,'#fff');for(const z of [-.17,.17])o.box(0,.043,z,.51,.003,.012,'#fff');
+    ring(28,.36,.28,(x,z)=>o.box(x,.03,z,.08,.04,.08,'#59616e'));
+    ring(28,.42,.35,(x,z)=>{o.box(x,.03,z,.09,.08,.09,'#8d95a3');o.box(x,.11,z,.11,.02,.11,'#eef1f4')});
+    ring(20,.47,.40,(x,z)=>o.box(x,.03,z,.025,.09,.025,'#f4f6f8'));
+    for(const a of [-.43,.43])for(const b of [-.43,.43]){o.box(a,.03,b,.025,.48,.025,'#555');o.box(a,.51,b,.11,.06,.06,'#fff',1)}return}
+  if(t==='airport'){o.box(0,0,0,.98,.025,.98,'#5aa348');o.box(0,.025,.2,.98,.008,.34,'#3d424c');
+    for(let k=0;k<6;k++)o.box(-.3+k*.12,.034,.2,.06,.002,.015,'#fff');for(const x of [-.43,.43])for(let k=0;k<5;k++)o.box(x,.034,.08+k*.06,.07,.002,.025,'#fff');
+    o.box(0,.025,-.08,.82,.006,.2,'#6b7280');o.box(0,.033,-.04,.8,.002,.01,'#ffd23f');
+    o.box(.02,.08,.2,.4,.07,.075,'#fff');o.box(.24,.09,.2,.06,.05,.055,'#dfe6ee');o.box(0,.09,.2,.1,.018,.4,'#e8edf3');
+    o.box(-.17,.14,.2,.07,.13,.018,'#2f7fd6');o.box(-.17,.11,.2,.05,.015,.16,'#e8edf3');for(const z of [.11,.29])o.box(.03,.055,z,.09,.04,.04,'#2f7fd6');
+    for(const x of [-.08,.12])o.box(x,.034,.2,.025,.046,.025,'#222');
+    o.box(-.14,.025,-.3,.48,.2,.22,'#d8dee6');o.box(-.14,.225,-.3,.5,.03,.24,'#2f5f96');o.box(-.14,.09,-.185,.44,.05,.01,'#8fd0ee',1);
+    o.box(-.2,.255,-.33,.26,.14,.16,'#c3ccd8');o.box(-.2,.31,-.245,.22,.04,.01,'#8fd0ee',1);
+    o.box(.27,.025,-.31,.09,.48,.09,'#c3ccd8');o.box(.27,.5,-.31,.2,.09,.2,'#8fd0ee',1);o.box(.27,.59,-.31,.22,.03,.22,'#2f5f96');o.box(.27,.62,-.31,.015,.12,.015,'#e8453f');
+    for(const x of [-.42,-.3,-.18,.42]){o.box(x,.025,.44,.02,.05,.02,'#6b4a2b');o.ball(x,.1,.44,.04,'#2f8f46')}return}
 }
 let warn={},sig='',count3=0,shadowTurn=0;
 const tiles3d=new Map();
@@ -418,8 +434,6 @@ function render(now,dt){
   /* দুর্বল ফোনে খেলা আটকালে ছায়া বন্ধ হয় */
   if(dt>0){slow=dt>.045?slow+1:Math.max(0,slow-1);if(slow>90)shadows=false}
   ov.setTransform(dpr,0,0,dpr,0,0);ov.clearRect(0,0,W,H);ov.textAlign='center';
-  const pics=[];inArea(area(man.x,man.z,9),i=>{const c=s.c[i];if(!c||!PIC[c.t]||!PIC[c.t].naturalWidth)return;const at=[i%N+.5,.3,(i/N|0)+.5],q=screen(...at);if(!q)return;const [near,first]=cast(eye,at.map((x,k)=>x-eye[k]));if(first!==i&&near<1)return;pics.push([q,PIC[c.t]])});
-  pics.sort((a,b)=>b[0][2]-a[0][2]).forEach(([q,p])=>{const w=1.2*H/(2*TAN*q[2]),h=w*p.naturalHeight/p.naturalWidth;ov.drawImage(p,q[0]-w/2,q[1]-h*.65,w,h)});
   inArea(area(man.x,man.z,9),i=>{const c=s.c[i];if(!c||c.t==='road'||c.t==='rail')return;if(!warn[i]&&c.l<2)return;const at3=[i%N+.5,bh(c)+.6,(i/N|0)+.5],q=screen(...at3);if(!q||q[2]>9)return;
     const [near3,first3]=cast(eye,at3.map((x,k)=>x-eye[k]));if(first3!==i&&near3<1)return;
     ov.font=Math.min(20,44/q[2])+'px sans-serif';ov.fillStyle='#000';

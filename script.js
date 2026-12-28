@@ -3,7 +3,7 @@ let N=12;const RIV=5,LOCK={stadium:100,airport:250},SE=['☀️ Summer','🌧️
 /* fixed prices: double the base amount, same at every level */
 const fee=n=>n*2;
 const PIC={};for(const k of ['stadium','airport']){PIC[k]=new Image();PIC[k].src=k+'.png'}
-const ico=k=>PIC[k]?`<img src="${k}.png" alt="" style="height:1.8em;vertical-align:middle">`:T[k][0];
+const ico=k=>PIC[k]?`<img src="${k}.png" alt="" style="width:100%;height:100%;object-fit:contain;display:block">`:T[k][0];
 const bn=n=>Math.round(n).toLocaleString('en-US');
 const fresh=()=>({m:7500,p:0,d:1,c:Array(N*N).fill(null),q:0,t:0,name:'',sz:8,mood:0});
 let s=fresh(),tool='road',speed=1,sound=true,armed=false,cars=[],walkers=[],hover=-1,audio;
