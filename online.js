@@ -8,6 +8,7 @@ const BN=localStorage.getItem('byc-lang')==='bn',L=(en,bn)=>BN?bn:en;
 /* levels 1-100: every step asks for more than the one before. [residents, missions, happiness] */
 const need=n=>[Math.round(5*Math.pow(n-1,1.5)),Math.min(12,Math.ceil((n-1)/2)),n<10?0:Math.min(95,60+Math.floor(n/3)),n<10?0:Math.min(100,55+Math.floor(n/2))];
 const level=()=>{const h=calc().happy;let n=1;while(n<100){const [p,m,j,sf]=need(n+1);if(s.p<p||s.q<m||h<j||safety()<sf)break;n++}return n};
+window.bycLevel=level;
 const badge=`<svg class="byc" width="90" height="102" viewBox="14 8 92 104" aria-label="BYC badge"><path d="M60 13 101 37v46L60 107 19 83V37z" fill="#ffc933"/><path d="M60 22 93 41v38L60 98 27 79V41z" fill="#142060"/><path d="M45 48 41 32l11 8 8-13 8 13 11-8-4 16z" fill="#ffd75e"/><g fill="#ffd75e" font-family="Arial Black,Arial" font-weight="900" text-anchor="middle"><text x="60" y="73" font-size="24">BYC</text><text x="60" y="86" font-size="9">BADGE</text></g></svg>`;
 document.body.insertAdjacentHTML('beforeend',`<style>#me{position:fixed;top:env(safe-area-inset-top,4px);left:50%;transform:translateX(-50%);z-index:50}
 #acc,#prof{border:0;border-radius:16px;padding:16px;width:min(320px,86vw);background:#0b1030;color:#fff}

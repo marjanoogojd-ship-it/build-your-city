@@ -1,5 +1,9 @@
-const T={road:['🛣️','Road',60],rail:['🛤️','Rail line',150],police:['👮','Police station',1800],bank:['🏦','Bank',2700],bazaar:['🛒','Bazaar',2100],station:['🚉','Railway station',1500],house:['🏠','House',300],shop:['🏪','Shop',600],factory:['🏭','Factory',1200],power:['⚡','Power',1200],water:['💧','Water',900],park:['🌳','Park',450],school:['🏫','School',1050],hospital:['🏥','Hospital',1500],fire:['🚒','Fire',1200],dam:['🧱','Dam',450],bus:['🚌','Bus depot',900],sbus:['🚸','School bus',1050],mosque:['🕌','Mosque',1800],minar:['🗼','Minaret',2400],stadium:['🏟️','Stadium',6000],airport:['✈️','Airport',12000],land:['🗺️','Buy land'],up:['⬆️','Upgrade'],info:['🔍','Info'],del:['🧹','Demolish']};
+const T={road:['🛣️','Road',60],rail:['🛤️','Rail line',150],police:['👮','Police station',1800],bank:['🏦','Bank',2700],bazaar:['🛒','Bazaar',2100],station:['🚉','Railway station',1500],house:['🏠','House',300],shop:['🏪','Shop',600],factory:['🏭','Factory',1200],power:['⚡','Power',1200],water:['💧','Water',900],park:['🌳','Park',450],school:['🏫','School',1050],hospital:['🏥','Hospital',1500],fire:['🚒','Fire',1200],dam:['🧱','Dam',450],bus:['🚌','Bus depot',900],sbus:['🚸','School bus',1050],mosque:['🕌','Mosque',1800],minar:['🗼','Minaret',2400],stadium:['🏟️','Stadium',2500],airport:['✈️','Airport',5000],land:['🗺️','Buy land'],up:['⬆️','Upgrade'],info:['🔍','Info'],del:['🧹','Demolish']};
 let N=12;const RIV=5,LOCK={stadium:100,airport:250},SE=['☀️ Summer','🌧️ Monsoon','🌾 Autumn','❄️ Winter'],KEY='nijer-shohor-3',$=id=>document.getElementById(id);
+/* fixed prices: double the base amount, same at every level */
+const fee=n=>n*2;
+const PIC={};for(const k of ['stadium','airport']){PIC[k]=new Image();PIC[k].src=k+'.png'}
+const ico=k=>PIC[k]?`<img src="${k}.png" alt="" style="height:1.8em;vertical-align:middle">`:T[k][0];
 const bn=n=>Math.round(n).toLocaleString('en-US');
 const fresh=()=>({m:7500,p:0,d:1,c:Array(N*N).fill(null),q:0,t:0,name:'',sz:8,mood:0});
 let s=fresh(),tool='road',speed=1,sound=true,armed=false,cars=[],walkers=[],hover=-1,audio;
@@ -128,6 +132,7 @@ function details(t,x,y,w,h){const top=y-h;
   if(t==='school'||t==='factory'){const e=top;poly([[x-w,e],[x,e+w/2],[x,e-16]],'#8e3b35');poly([[x+w,e],[x,e+w/2],[x,e-16]],'#b5504a')}
   if(t!=='water'){oval(x-w+4,y+4,6,7,'#4f9a45');oval(x+w-4,y+4,6,7,'#5aaa4c')}}
 function building(t,l,x,y,i,night){
+  if(PIC[t]&&PIC[t].naturalWidth){const w=t==='stadium'?90:88,h=w*PIC[t].naturalHeight/PIC[t].naturalWidth;g.drawImage(PIC[t],x-w/2,y+22-h,w,h);if(l>1)emoji('⭐'.repeat(l-1),x,y+18,10);return}
   if(t!=='park')oval(x+8,y+5,34,15,'#00000030');
   if(sprite2d(t,l,x,y)){if(l>1)emoji('⭐'.repeat(l-1),x,y+18,10);return}
   if(t==='house'){cottage(g,x,y,(s.c[i].r||0)+view,l,night,1,i);if(l>1)emoji('⭐'.repeat(l-1),x,y+18,10);return}
@@ -217,7 +222,7 @@ function ui(){clock();
   $('mission').textContent=q?`🎯 Mission ${bn(s.q+1)}: ${q[0]} (reward ৳${bn(q[2])})`:'🏆 All missions done! You are the best mayor.';
   if(q&&(!net||net.host)&&q[1]()){s.m+=q[2];if(net){net.pot+=q[2];net.last+=q[2]}s.q++;say('🎉 Mission complete! Reward added.');beep(880);save();ui()}
 }
-const landPrice=()=>3000*(s.sz-6);
+const landPrice=()=>fee(3000*(s.sz-6));
 function act(i){
   const c=s.c[i];
   const pay=n=>{if(s.m<n){say('Not enough money. You need ৳'+bn(n));beep(150);return false}s.m-=n;return true};
@@ -226,14 +231,14 @@ function act(i){
   if(LOCK[tool]&&s.p<LOCK[tool]&&!c){say(`🔒 ${T[tool][1]} unlocks at ${bn(LOCK[tool])} residents.`);return}
   if(river(i)&&!c&&!['road','rail','info','del','up'].includes(tool)){say('Only a 🛣️ road (bridge) can go on the river.');return}
   if(tool==='info')say(!c?'Empty land.':`${T[c.t][1]}, level ${bn(c.l)}। ${calc().why[i]?'Missing: '+calc().why[i]:'All good.'}`);
-  else if(tool==='del'){if(!c)return;s.m+=T[c.t][2]*c.l/4;s.c[i]=null;say('Demolished.');beep(200)}
+  else if(tool==='del'){if(!c)return;s.m+=T[c.t][2]*2*c.l/4;s.c[i]=null;say('Demolished.');beep(200)}
   else if(tool==='up'){
     if(!c||c.t==='road'||c.t==='rail'){say('Tap a building to upgrade it.');return}
     if(c.t==='fire'||c.t==='dam'){say('This needs no upgrade.');return}
     if(c.l>=3){say('It is at the highest level.');return}
-    const n=T[c.t][2]*c.l;if(!pay(n))return;c.l++;say(`level ${bn(c.l)} done, cost ৳${bn(n)}`);beep(700);
+    const n=fee(T[c.t][2]*c.l);if(!pay(n))return;c.l++;say(`level ${bn(c.l)} done, cost ৳${bn(n)}`);beep(700);
   }else if(c)say('That tile is taken.');
-  else if(pay(river(i)&&tool==='road'?300:T[tool][2])){s.c[i]={t:tool,l:1,r:0,born:Date.now()};say(T[tool][1]+' built.');beep(520)}
+  else if(pay(fee(river(i)&&tool==='road'?300:T[tool][2]))){s.c[i]={t:tool,l:1,r:0,born:Date.now()};say(T[tool][1]+' built.');beep(520)}
   ui();save();
 }
 let drag=null;
@@ -253,7 +258,7 @@ $('c').onpointerup=e=>{if(!drag)return;
   if(!drag.moved){const b=$('c').getBoundingClientRect(),px=(e.clientX-b.left)*960/b.width,py=(e.clientY-b.top)*640/b.height,w=walkers.find(w=>Math.hypot(w.x-px,w.y-py)<22);
     if(w&&is(drag.i,'road')){talk();drag=null;return}}if(!drag.moved&&drag.i>=0){hover=drag.i;act(hover)}else save();drag=null};
 $('c').onpointercancel=()=>drag=null;
-for(const k in T){const b=document.createElement('button');b.innerHTML=`<b>${T[k][0]}</b>${T[k][1]}${T[k][2]?' ৳'+bn(T[k][2]):''}`;b.setAttribute('aria-pressed',k===tool);b.onclick=()=>{tool=k;[...$('tools').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};$('tools').append(b)}
+for(const k in T){const b=document.createElement('button');b.dataset.k=k;b.innerHTML=`<b>${ico(k)}</b>${T[k][1]}${T[k][2]?' ৳'+bn(fee(T[k][2])):''}`;b.setAttribute('aria-pressed',k===tool);b.onclick=()=>{tool=k;[...$('tools').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};$('tools').append(b)}
 function disaster(){
   const list=s.c.map((x,i)=>x&&!['road','rail','dam','fire'].includes(x.t)?i:-1).filter(i=>i>=0);
   if(season()===1){const v=list.filter(i=>Math.abs(i%N-RIV)===1&&!near(i).some(j=>is(j,'dam')));if(v.length){const i=v[Math.random()*v.length|0];say(`🌊 Flood! ${T[s.c[i].t][1]} washed away!`);s.c[i]=null}else say('🌊 A flood came, but the city is safe!')}
