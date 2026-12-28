@@ -290,7 +290,7 @@ function push(){
   if(!net.ready)return;
   const d=s.m-net.last;
   if(d){if(net.eco)net.pot+=d;else{net.spent-=d;net.players[me]={...net.players[me],spent:net.spent};meDoc()}net.last=s.m}
-  s.c.forEach((c,i)=>{const j=JSON.stringify(c);if(j!==net.tiles[i]){net.tiles[i]=j;write('tiles/'+i,{v:j})}});
+  if(!net.host||Date.now()-(net.scan||0)>250){net.scan=Date.now();s.c.forEach((c,i)=>{const j=JSON.stringify(c);if(j!==net.tiles[i]){net.tiles[i]=j;write('tiles/'+i,{v:j})}})}
   if(s.sz!==net.sz){net.sz=s.sz;meDoc()}
   if(net.host&&Date.now()-net.sent>(net.guests?3000:60000)){net.sent=Date.now();write('game/state',{pot:net.pot,p:s.p,d:s.d,t:s.t,q:s.q,sz:s.sz,mood:s.mood,name:s.name||''})}
 }

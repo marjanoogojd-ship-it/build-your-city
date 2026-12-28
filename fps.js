@@ -11,7 +11,7 @@ root.innerHTML=`<canvas id="gl"></canvas><canvas id="ov"></canvas>
 <div id="bar"><div id="cats"></div><div id="hot"></div></div>
 <span id="ver">v4</span>`;
 document.body.append(root);
-const gl=$('gl').getContext('webgl',{antialias:true,preserveDrawingBuffer:true}),ov=$('ov').getContext('2d');
+const gl=$('gl').getContext('webgl',{antialias:true,preserveDrawingBuffer:false}),ov=$('ov').getContext('2d');
 if(!gl){root.remove();say('3D does not work on this phone, so the map is shown.');return}
 document.querySelector('#rules ol').innerHTML=['Hold your phone sideways.','Drag on the left to walk, tap the big button on the right to jump.','Drag empty space to look around, pinch to zoom.','Pick an item below, tap a tile to select it, tap again to build.','First ⚡ power and 💧 water, then 🛣️ roads, then 🏠 houses beside the road.','To avoid mistakes, tap the chosen button again or tap ✖ Close.','🛠️ Tools has upgrade, info, demolish and unlimited land.','🚌 Place a bus depot or 🚸 school bus beside a road. If roads link it to a shop or school, the bus runs once you have 10 residents.','☰ The ☰ menu has name, photo, music and new city.'].map(t=>`<li>${t}</li>`).join('');
 const menu=document.createElement('dialog');menu.id='menu';
@@ -64,13 +64,16 @@ const SUN=[.46,.76,.46].map(x=>x/Math.hypot(.46,.76,.46));
 const LM=new Float32Array(16);
 function sunView(x,z){const f=SUN.map(q=>-q),l=Math.hypot(f[2],f[0]),r=[-f[2]/l,0,f[0]/l],u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],C=[Math.round(x),0,Math.round(z)],d=v=>v[0]*C[0]+v[2]*C[2],H=10,Z=14;
   LM.set([r[0]/H,u[0]/H,f[0]/Z,0, r[1]/H,u[1]/H,f[1]/Z,0, r[2]/H,u[2]/H,f[2]/Z,0, -d(r)/H,-d(u)/H,-d(f)/Z,1])}
-let V=[];
-const rgb=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)};
+/* শীর্ষবিন্দু একটাই বাফারে লেখা হয়, প্রতি ফ্রেমে নতুন অ্যারে লাগে না */
+let V=new Float32Array(1<<20),vn=0;
+const room=k=>{if(vn+k<=V.length)return;let size=V.length*2;while(size<vn+k)size*=2;const big=new Float32Array(size);big.set(V.subarray(0,vn));V=big};
+const colours=new Map();
+const rgb=h=>{let q=colours.get(h);if(!q){let x=h.slice(1);if(x.length===3)x=[...x].map(y=>y+y).join('');q=[0,2,4].map(i=>parseInt(x.substr(i,2),16)/255);colours.set(h,q)}return q};
 function tri(a,b,c,col,glow){
-  const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
-  let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);
-  const q=rgb(col),f=+glow||0;
-  for(const p of [a,b,c])V.push(p[0],p[1],p[2],n[0],n[1],n[2],q[0],q[1],q[2],f);
+  const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=l;ny/=l;nz/=l;
+  const q=rgb(col),f=+glow||0;room(30);
+  for(let k=0;k<3;k++){const p=k===0?a:k===1?b:c;V[vn++]=p[0];V[vn++]=p[1];V[vn++]=p[2];V[vn++]=nx;V[vn++]=ny;V[vn++]=nz;V[vn++]=q[0];V[vn++]=q[1];V[vn++]=q[2];V[vn++]=f}
 }
 const quad=(a,b,c,d,col,glow)=>{tri(a,b,c,col,glow);tri(a,c,d,col,glow)};
 /* গ্রুপের কেন্দ্র (ox,oz) ও ঘূর্ণন a; সব অংশ এর সাপেক্ষে */
@@ -117,7 +120,8 @@ function model(c,i,x,z){
   if(t==='stadium'){o.box(0,0,0,.6,.03,.5,'#4faf4a');for(const b of [-.34,.34]){o.box(0,0,b,.92,h,.14,'#b9bec9')}for(const a of [-.4,.4]){o.box(a,0,0,.12,h*.7,.56,'#9aa0ad')}for(const a of [-.43,.43])for(const b of [-.4,.4]){o.box(a,0,b,.04,h+.45,.04,'#555');o.box(a,h+.45,b,.14,.08,.08,'#fff',1)}return}
   if(t==='airport'){o.box(-.2,0,0,.4,h,.7,'#d8dee6');windows(o,.4,.7,h);o.box(-.25,h,-.2,.12,.45,.12,'#aab');o.box(-.25,h+.45,-.2,.24,.14,.24,'#7fb4d6',1);o.box(.2,.12,0,.1,.1,.55,'#fff');o.box(.2,.15,.03,.46,.03,.12,'#3f8fd2');o.box(.2,.18,-.24,.03,.16,.1,'#e8453f')}
 }
-let warn={},sig='',count3=0;
+let warn={},sig='',count3=0,shadowTurn=0;
+const tiles3d=new Map();
 const rnd=(a,b)=>{const x=Math.sin(a*91.7+b*47.3)*43758.5;return x-Math.floor(x)};
 function tree(o,x,z,k,se){o.box(x,0,z,.07,.26,.07,'#7a5330');const c=se===2?['#c9a23a','#d9b64a']:['#3a8f45','#4fab55'];
   if(k%2){o.ball(x,.42,z,.2,c[0]);o.ball(x+.08,.55,z+.03,.13,c[1])}else{o.cone(x,.18,z,.22,.34,c[0]);o.cone(x,.36,z,.17,.3,c[1])}}
@@ -135,9 +139,12 @@ function city(){
   const cx=Math.floor(man.x/4)*4+2,cz=Math.floor(man.z/4)*4+2,box=area(cx,cz),seen=[];
   inArea(box,i=>seen.push(s.c[i]));
   const key=JSON.stringify([seen,cx,cz,N,s.sz,season(),!!fest()]);
-  if(key===sig)return;sig=key;warn=calc().why;V=[];
+  if(key===sig)return;sig=key;warn=calc().why;vn=0;
   const se=season();outside(se,cx,cz);
   inArea(box,(i,u,v)=>{const c=s.c[i],o=at(u+.5,0,v+.5,0),close=Math.abs(u-cx)<10&&Math.abs(v-cz)<10;
+    /* যে ঘর বদলায়নি, তার আগের আকারই আবার ব্যবহার হয় */
+    const id=JSON.stringify([c,se,close,owned(i),N,[i-N,i+N,u?i-1:-1,u<N-1?i+1:-1].map(j=>s.c[j]&&s.c[j].t)]),old=tiles3d.get(i),start=vn;
+    if(old&&old.id===id&&!(c&&c.t==='station')){room(old.data.length);V.set(old.data,vn);vn+=old.data.length;return}
     if(river(i)){o.box(0,-.5,0,1,.1,1,'#2b6f8f');o.box(0,-.16,0,1,.08,1,'#3a9fd0',2);for(const q of [-.53,.53]){o.box(q,-.4,0,.06,.42,1,'#9a8a6a')}}
     else{const k=(u+v)%2,col=!owned(i)?(k?'#5f7d55':'#668559'):se===3?(k?'#b9c9a0':'#c1d0a8'):se===2?(k?'#b5c255':'#bcc85c'):k?'#86c160':'#8cc766';o.box(0,-.4,0,1,.4,1,col);
       if(close&&(!c||c.t!=='road'))for(let j=0;j<3;j++){const x=rnd(i,j)*.9-.45,z=rnd(j,i+3)*.9-.45;o.cone(x,0,z,.025,.07,owned(i)?'#6aa844':'#527049',4)}}
@@ -151,10 +158,11 @@ function city(){
     else if(c&&c.t==='rail')rails3d(at(u+.5,0,v+.5,0),i);
     else if(c)model(c,i,u+.5,v+.5);
     else if(!river(i)&&owned(i)&&i*7%11<2){if(i%3)tree(o,.3,.3,i,se);else for(let k=0;k<5;k++){const x=Math.cos(k*2)*.25,z=Math.sin(k*2)*.25;o.box(x,0,z,.012,.08,.012,'#3f8a3a');o.ball(x,.1,z,.035,['#ff5d8f','#ffd23f','#fff'][k%3],5)}}
+    tiles3d.set(i,{id,data:V.slice(start,vn)});
   });
   {const o=at(0,0,0,0),m=s.sz;for(let k=0;k<=m;k++){o.box(k,0,m,.05,.18,.05,'#fff');o.box(m,0,k,.05,.18,.05,'#fff')}o.box(m/2,.13,m,m,.025,.025,'#e8453f');o.box(m,.13,m/2,.025,.025,m,'#e8453f')}
   if(fest())for(let k=0;k<24;k++)at(k*.5+.25,1.6,-.1,0).box(0,0,0,.3,.22,.02,['#006a4e','#f42a41','#ffd23f'][k%3]);
-  gl.bindBuffer(gl.ARRAY_BUFFER,still);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);count3=V.length/10;
+  gl.bindBuffer(gl.ARRAY_BUFFER,still);gl.bufferData(gl.ARRAY_BUFFER,V.subarray(0,vn),gl.STATIC_DRAW);count3=vn/10;
 }
 
 /* ---------- ম্যান, গাড়ি, মানুষ ---------- */
@@ -385,18 +393,17 @@ function render(now,dt){
   const top=night?[.03,.05,.16]:rain?[.42,.52,.64]:[.28,.58,.93],fog=night?[.11,.15,.3]:rain?[.66,.73,.8]:dusk?[.98,.8,.62]:[.76,.89,.97];
   const sunc=night?[.2,.25,.42]:rain?[.3,.3,.32]:dusk?[.72,.5,.3]:[.66,.61,.5],amb=night?[.3,.34,.55]:rain?[.62,.66,.72]:[.52,.56,.66];
   camera();city();
-  V=[];hills();buses(dt);traffic(dt);train3d(at);players3d(at);if(!first)drawMan();
+  vn=0;hills();buses(dt);traffic(dt);train3d(at);players3d(at);if(!first)drawMan();
   if(sel){const i=sel.i,u=i%N+.5,v=(i/N|0)+.5,o=at(u,0,v,0),y=.045,p=.04*Math.sin(now/150);
     for(const q of [-.48,.48]){o.box(q,y,0,.06,.04+p,1,'#ffdd00',3);o.box(0,y,q,1,.04+p,.06,'#ffdd00',3)}
     const c=s.c[i];o.cone(0,(c?bh(c):0)+.95+p,0,.13,-.25,'#ffb627',8)}
-  gl.bindBuffer(gl.ARRAY_BUFFER,moving);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);
-  const meshes=[[still,count3],[moving,V.length/10]];
+  gl.bindBuffer(gl.ARRAY_BUFFER,moving);gl.bufferData(gl.ARRAY_BUFFER,V.subarray(0,vn),gl.DYNAMIC_DRAW);
+  const meshes=[[still,count3],[moving,vn/10]];
   const paint=all=>{for(const [buf,n] of meshes){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,40,0);
     if(all){gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(1,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,40,24)}
     else{gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2)}gl.drawArrays(gl.TRIANGLES,0,n)}};
   gl.enable(gl.DEPTH_TEST);
-  sunView(man.x,man.z);
-  if(shadows){gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,SM,SM);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(shadows&&(dt===0||(shadowTurn^=1))){sunView(man.x,man.z);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,SM,SM);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.useProgram(caster.p);gl.uniformMatrix4fv(caster.u('lm'),false,LM);paint(false);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
   gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST);gl.useProgram(heaven.p);gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);
