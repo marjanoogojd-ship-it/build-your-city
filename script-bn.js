@@ -1,4 +1,4 @@
-const T={road:['🛣️','রাস্তা',20],rail:['🛤️','রেল লাইন',50],house:['🏠','বাড়ি',100],shop:['🏪','দোকান',200],factory:['🏭','কারখানা',400],power:['⚡','বিদ্যুৎ',400],water:['💧','পানি',300],park:['🌳','পার্ক',150],school:['🏫','স্কুল',350],hospital:['🏥','হাসপাতাল',500],fire:['🚒','ফায়ার',400],dam:['🧱','বাঁধ',150],bus:['🚌','বাস ডিপো',300],sbus:['🚸','স্কুল বাস',350],mosque:['🕌','মসজিদ',600],minar:['🗼','মিনার',800],stadium:['🏟️','স্টেডিয়াম',2000],airport:['✈️','বিমানবন্দর',4000],land:['🗺️','জমি কেনো'],up:['⬆️','আপগ্রেড'],info:['🔍','তথ্য'],del:['🧹','ভাঙো']};
+const T={road:['🛣️','রাস্তা',20],rail:['🛤️','রেল লাইন',50],police:['👮','পুলিশ স্টেশন',600],bank:['🏦','ব্যাংক',900],bazaar:['🛒','বাজার',700],station:['🚉','রেলওয়ে স্টেশন',500],house:['🏠','বাড়ি',100],shop:['🏪','দোকান',200],factory:['🏭','কারখানা',400],power:['⚡','বিদ্যুৎ',400],water:['💧','পানি',300],park:['🌳','পার্ক',150],school:['🏫','স্কুল',350],hospital:['🏥','হাসপাতাল',500],fire:['🚒','ফায়ার',400],dam:['🧱','বাঁধ',150],bus:['🚌','বাস ডিপো',300],sbus:['🚸','স্কুল বাস',350],mosque:['🕌','মসজিদ',600],minar:['🗼','মিনার',800],stadium:['🏟️','স্টেডিয়াম',2000],airport:['✈️','বিমানবন্দর',4000],land:['🗺️','জমি কেনো'],up:['⬆️','আপগ্রেড'],info:['🔍','তথ্য'],del:['🧹','ভাঙো']};
 let N=12;const RIV=5,LOCK={stadium:100,airport:250},SE=['☀️ গ্রীষ্ম','🌧️ বর্ষা','🌾 শরৎ','❄️ শীত'],KEY='nijer-shohor-3',$=id=>document.getElementById(id);
 const bn=n=>Math.round(n).toLocaleString('bn-BD');
 const fresh=()=>({m:3000,p:0,d:1,c:Array(N*N).fill(null),q:0,t:0,name:'',sz:8,mood:0});
@@ -33,10 +33,10 @@ function calc(){
   });
   let happy=Math.max(10,Math.min(100,55+sum('park')*4+on.school*7+on.hospital*8-dirty*6));
   const jam=s.p>count('road')*6+sum('bus')*100;
-  happy=Math.max(10,Math.min(100,happy+s.mood+sum('minar')*6+sum('stadium')*15+sum('bus')*3+sum('sbus')*3+sum('mosque')*6-(jam?12:0)));
+  happy=Math.max(10,Math.min(100,happy+s.mood+sum('minar')*6+sum('stadium')*15+sum('bus')*3+sum('sbus')*3+sum('mosque')*6+sum('bazaar')*4+s.c.filter((x,i)=>x&&x.t==='station'&&near(i).some(isRail)).length*5-(jam?12:0)));
   const max=Math.round(on.house*12*(.5+happy/200));
   const income=Math.round(20+s.p*happy/60+Math.min(on.shop,Math.floor(s.p/12))*30+Math.min(on.factory,Math.floor(s.p/20))*80-sum('park')*4-on.school*15-on.hospital*20+sum('stadium')*150+sum('airport')*(season()===3?600:400)-count('fire')*15);
-  return {happy,max,income,why,jam};
+  return {happy,max,income:income+sum('bazaar')*150+sum('bank')*200,why,jam};
 }
 const Q=[
  ['একটি বিদ্যুৎকেন্দ্র ও পানির ট্যাংক বসাও',()=>count('power')&&count('water'),200],
@@ -194,7 +194,7 @@ function draw(){
     if(q<1)for(let k=0;k<6;k++)oval(x+Math.cos(k)*40*q,y+Math.sin(k)*18*q,8*(1-q)+2,6*(1-q)+2,'#e8dcc0aa');
     if(r.why[i])emoji('❗',x,y-50,22);
   });
-  train2d();
+  train2d();players2d();
   if(night){g.fillStyle='#0a144066';g.fillRect(0,0,960,640);g.globalCompositeOperation='lighter';
     s.c.forEach((c,i)=>{if(!c)return;const [x,y]=P(i%N+.5,(i/N|0)+.5),road=c.t==='road';if(c.t==='rail'||road&&i%2)return;const gl=g.createRadialGradient(x,y-14,1,x,y-14,road?26:40);gl.addColorStop(0,road?'#ffd97a99':'#ffb34755');gl.addColorStop(1,'#0000');g.fillStyle=gl;g.fillRect(x-40,y-54,80,80)});
     g.globalCompositeOperation='source-over'}
@@ -212,7 +212,7 @@ function clock(){const x=date(),H=hour(),hh=Math.floor(H),mm=Math.floor((H-hh)*6
   $('clock').textContent=`📅 ${bn(x.d)} ${MON[x.m]} ${x.y.toLocaleString('bn-BD',{useGrouping:false})}  🕒 ${part} ${bn(hh%12||12)}:${mm?bn(mm):'০০'}`}
 function ui(){clock();
   const r=calc();
-  $('stats').innerHTML=[['💰 ৳',s.m],['👥 ',s.p],['😊 %',r.happy],['📈 ৳',r.income],[SE[season()]+' ',null],['🏗️ ভবন ',s.c.filter(x=>x&&x.t!=='road'&&x.t!=='rail').length]].map(a=>`<div>${a[0]}${a[1]===null?'':bn(a[1])}</div>`).join('');
+  $('stats').innerHTML=[['💰 ৳',s.m],['👥 ',s.p],['🛡️ %',safety()],['😊 %',r.happy],['📈 ৳',r.income],[SE[season()]+' ',null],['🏗️ ভবন ',s.c.filter(x=>x&&x.t!=='road'&&x.t!=='rail').length]].map(a=>`<div>${a[0]}${a[1]===null?'':bn(a[1])}</div>`).join('');
   const q=Q[s.q];
   $('mission').textContent=q?`🎯 মিশন ${bn(s.q+1)}: ${q[0]} (পুরস্কার ৳${bn(q[2])})`:'🏆 সব মিশন শেষ! তুমি সেরা মেয়র।';
   if(q&&(!net||net.host)&&q[1]()){s.m+=q[2];if(net){net.pot+=q[2];net.last+=q[2]}s.q++;say('🎉 মিশন সফল! পুরস্কার যোগ হলো।');beep(880);save();ui()}
@@ -257,8 +257,7 @@ for(const k in T){const b=document.createElement('button');b.innerHTML=`<b>${T[k
 function disaster(){
   const list=s.c.map((x,i)=>x&&!['road','rail','dam','fire'].includes(x.t)?i:-1).filter(i=>i>=0);
   if(season()===1){const v=list.filter(i=>Math.abs(i%N-RIV)===1&&!near(i).some(j=>is(j,'dam')));if(v.length){const i=v[Math.random()*v.length|0];say(`🌊 বন্যায় ${T[s.c[i].t][1]} ভেসে গেল!`);s.c[i]=null}else say('🌊 বন্যা এলো, কিন্তু শহর নিরাপদ!')}
-  else if(count('fire'))say('🔥 আগুন লেগেছিল, ফায়ার সার্ভিস নিভিয়ে দিল!');
-  else if(list.length){const i=list[Math.random()*list.length|0];say(`🔥 আগুনে ${T[s.c[i].t][1]} পুড়ে গেল! ফায়ার স্টেশন বানাও।`);s.c[i]=null}
+  else if(list.length&&!ev.fire)startEvent('fire',list[Math.random()*list.length|0]);
   beep(150);
 }
 const D=[['চাষিরা বীজের জন্য সাহায্য চায়।',300,12],['ব্যবসায়ীরা রাস্তায় বাতি চায়।',250,10],['তরুণরা খেলার উৎসব চায়।',400,15],['এলাকাবাসী খাল পরিষ্কার চায়।',200,8]];

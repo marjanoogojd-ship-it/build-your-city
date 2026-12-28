@@ -88,7 +88,7 @@ function at(ox,oy,oz,a){const C=Math.cos(a),S=Math.sin(a),P=(x,y,z)=>[ox+x*C+z*S
   return {box,roof,cone,ball,P}}
 
 /* ---------- শহর ---------- */
-const bh=c=>{const l=c.l-1;return ({rail:0,road:0,park:0,house:[.72,2.3,2.45][l],shop:.5+l*.25,factory:.55+l*.22,power:.45+l*.2,water:1+l*.2,school:.55+l*.25,hospital:.7+l*.28,fire:.55+l*.12,dam:.28+l*.06,bus:.45+l*.1,sbus:.45+l*.1,mosque:.95+l*.2,minar:1.7+l*.3,stadium:.5+l*.1,airport:.4+l*.1})[c.t]};
+const bh=c=>{const l=c.l-1;return ({rail:0,station:.7,police:.75,bank:.9,bazaar:[.7,.8,1.2][l],road:0,park:0,house:[.72,2.3,2.45][l],shop:.5+l*.25,factory:.55+l*.22,power:.45+l*.2,water:1+l*.2,school:.55+l*.25,hospital:.7+l*.28,fire:.55+l*.12,dam:.28+l*.06,bus:.45+l*.1,sbus:.45+l*.1,mosque:.95+l*.2,minar:1.7+l*.3,stadium:.5+l*.1,airport:.4+l*.1})[c.t]};
 const half=c=>c.t==='minar'?.2:c.t==='water'?.24:.36;
 function windows(o,w,d,h,from=.12){o.box(0,0,0,w+.03,.06,d+.03,'#8f887b');o.box(0,h-.035,0,w+.035,.035,d+.035,'#eee9dc');
   for(let y=from;y<h-.17;y+=.24)for(const k of [-w/4,w/4]){for(const q of [1,-1]){o.box(k,y-.012,q*(d/2+.004),.145,.155,.008,'#f4f1e8');o.box(k,y,q*(d/2+.011),.115,.13,.008,'#5f93b8',1);o.box(k,y,q*(d/2+.017),.012,.13,.006,'#f4f1e8');
@@ -177,12 +177,13 @@ const jump=()=>{if(man.vy===0){man.vy=3.2;beep(330,.05,.12)}};
 function drawMan(){
   const o=at(man.x,man.y,man.z,man.a),air=man.vy!==0,sw=air?.05:Math.sin(man.walk)*.11;
   for(const [x,z] of [[-.075,sw],[.075,-sw]]){o.box(x,0,z,.13,.25,.14,'#2f3e66');o.box(x,0,z+.02,.14,.07,.18,'#f4f4f4')}
-  o.box(0,.25,0,.3,.29,.17,'#d97757');o.box(0,.36,.087,.12,.09,.01,'#fff3e6');
+  o.box(0,.25,0,.3,.29,.17,look.shirt);o.box(0,.36,.087,.12,.09,.01,'#fff3e6');
   const k=man.hit?Math.abs(Math.sin(man.hit*14)):0;
-  for(const [x,z,up] of [[-.215,-sw,0],[.215,sw+k*.1,k*.14]]){const y=(air?.4:.25)+up;o.box(x,y+.17,z,.12,.12,.14,'#d97757');o.box(x,y,z,.11,.17,.12,'#f2c79b')}
+  for(const [x,z,up] of [[-.215,-sw,0],[.215,sw+k*.1,k*.14]]){const y=(air?.4:.25)+up;o.box(x,y+.17,z,.12,.12,.14,look.shirt);o.box(x,y,z,.11,.17,.12,'#f2c79b')}
   if(man.hit){o.box(.215,.34+k*.2,.18,.035,.035,.2,'#8a5a34');o.box(.215,.33+k*.2,.29,.14,.08,.07,'#778')}
   o.box(0,.555,0,.25,.23,.23,'#f2c79b');o.box(0,.75,-.015,.27,.07,.27,'#5a3825');o.box(0,.62,-.125,.27,.14,.03,'#5a3825');
   o.box(-.055,.66,.117,.035,.05,.01,'#1c1c1c');o.box(.055,.66,.117,.035,.05,.01,'#1c1c1c');o.box(0,.6,.117,.09,.018,.01,'#7a3b2e');
+  hat3d(o,look);
 }
 function traffic(dt){
   const roads=[];inArea(area(man.x,man.z,12),i=>{if(is(i,'road'))roads.push(i)});const jam=s.p>count('road')*6;
@@ -344,7 +345,7 @@ addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{keys={};fingers.clear();release()});
 
 /* ---------- সাজানো টুলবার ---------- */
-const CATS=[['🏘️','নির্মাণ',['road','rail','house','shop','factory','park','mosque']],['💡','সেবা',['power','water','school','hospital','fire','dam','bus','sbus']],['🏆','বড়',['minar','stadium','airport']],['🛠️','কাজ',['up','info','del','land']]];
+const CATS=[['🏘️','নির্মাণ',['road','rail','station','bazaar','police','bank','house','shop','factory','park','mosque']],['💡','সেবা',['power','water','school','hospital','fire','dam','bus','sbus']],['🏆','বড়',['minar','stadium','airport']],['🛠️','কাজ',['up','info','del','land']]];
 let cat=0;
 function bar(){
   $('cats').innerHTML='';$('hot').innerHTML='';
@@ -367,7 +368,7 @@ $('reset').addEventListener('click',()=>{sel=null;sig='';man.x=Math.min(man.x,N-
 /* ---------- প্রতি ফ্রেম ---------- */
 let last=0,hudAt=0;
 function hud(){const r=calc();warn=r.why;
-  $('hstats').innerHTML=[`💰 ৳${bn(s.m)}`,`👥 ${bn(s.p)}`,`😊 ${bn(r.happy)}%`,`📈 ৳${bn(r.income)}`].map(x=>`<span>${x}</span>`).join('')+`<span class="wide">${$('clock').textContent}</span>`;
+  $('hstats').innerHTML=[`💰 ৳${bn(s.m)}`,`👥 ${bn(s.p)}`,`😊 ${bn(r.happy)}%`,`🛡️ ${bn(safety())}%`,`📈 ৳${bn(r.income)}`].map(x=>`<span>${x}</span>`).join('')+`<span class="wide">${$('clock').textContent}</span>`;
   $('hmission').textContent=$('mission').textContent;$('hmsg').textContent=$('msg').textContent;
   $('hspeed').textContent=['⏸️','▶️','⏩'][speed];$('hsnd').textContent=sound?'🔊':'🔇'}
 function frame(now){
@@ -384,7 +385,7 @@ function render(now,dt){
   const top=night?[.03,.05,.16]:rain?[.42,.52,.64]:[.28,.58,.93],fog=night?[.11,.15,.3]:rain?[.66,.73,.8]:dusk?[.98,.8,.62]:[.76,.89,.97];
   const sunc=night?[.2,.25,.42]:rain?[.3,.3,.32]:dusk?[.72,.5,.3]:[.66,.61,.5],amb=night?[.3,.34,.55]:rain?[.62,.66,.72]:[.52,.56,.66];
   camera();city();
-  V=[];hills();buses(dt);traffic(dt);train3d(at);if(!first)drawMan();
+  V=[];hills();buses(dt);traffic(dt);train3d(at);players3d(at);if(!first)drawMan();
   if(sel){const i=sel.i,u=i%N+.5,v=(i/N|0)+.5,o=at(u,0,v,0),y=.045,p=.04*Math.sin(now/150);
     for(const q of [-.48,.48]){o.box(q,y,0,.06,.04+p,1,'#ffdd00',3);o.box(0,y,q,1,.04+p,.06,'#ffdd00',3)}
     const c=s.c[i];o.cone(0,(c?bh(c):0)+.95+p,0,.13,-.25,'#ffb627',8)}

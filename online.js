@@ -5,8 +5,8 @@ const app=initializeApp({apiKey:"AIzaSyDt_UCpV705YJp85BMMs1AniAGNAUa2Od4",authDo
 const auth=getAuth(app),db=getFirestore(app),el=id=>document.getElementById(id);
 const BN=localStorage.getItem('byc-lang')==='bn',L=(en,bn)=>BN?bn:en;
 /* levels 1-100: every step asks for more than the one before. [residents, missions, happiness] */
-const need=n=>[Math.round(5*Math.pow(n-1,1.5)),Math.min(12,Math.ceil((n-1)/2)),n<10?0:Math.min(95,60+Math.floor(n/3))];
-const level=()=>{const h=calc().happy;let n=1;while(n<100){const [p,m,j]=need(n+1);if(s.p<p||s.q<m||h<j)break;n++}return n};
+const need=n=>[Math.round(5*Math.pow(n-1,1.5)),Math.min(12,Math.ceil((n-1)/2)),n<10?0:Math.min(95,60+Math.floor(n/3)),n<10?0:Math.min(100,55+Math.floor(n/2))];
+const level=()=>{const h=calc().happy;let n=1;while(n<100){const [p,m,j,sf]=need(n+1);if(s.p<p||s.q<m||h<j||safety()<sf)break;n++}return n};
 const badge=`<svg class="byc" width="90" height="102" viewBox="14 8 92 104" aria-label="BYC badge"><path d="M60 13 101 37v46L60 107 19 83V37z" fill="#ffc933"/><path d="M60 22 93 41v38L60 98 27 79V41z" fill="#142060"/><path d="M45 48 41 32l11 8 8-13 8 13 11-8-4 16z" fill="#ffd75e"/><g fill="#ffd75e" font-family="Arial Black,Arial" font-weight="900" text-anchor="middle"><text x="60" y="73" font-size="24">BYC</text><text x="60" y="86" font-size="9">BADGE</text></g></svg>`;
 document.body.insertAdjacentHTML('beforeend',`<style>#me{position:fixed;top:env(safe-area-inset-top,4px);left:50%;transform:translateX(-50%);z-index:50}
 #acc,#prof{border:0;border-radius:16px;padding:16px;width:min(320px,86vw);background:#0b1030;color:#fff}
@@ -44,7 +44,7 @@ Promise.all([auth.authStateReady(),new Promise(r=>setTimeout(r,2500))]).then(()=
 async function publish(){
   if(!auth.currentUser||net)return;
   const happy=calc().happy,rating=Math.round(s.q*5+Math.min(20,s.p/25)+happy/5);
-  await setDoc(doc(db,'profiles',auth.currentUser.uid),{name:el('pname').value.trim()||'Player',city:s.name||'My City',pop:s.p,happy,rating,level:level()}).catch(()=>{});
+  await setDoc(doc(db,'profiles',auth.currentUser.uid),{name:el('pname').value.trim()||'Player',city:s.name||'My City',pop:s.p,happy,rating,safety:safety(),level:level()}).catch(()=>{});
 }
 setInterval(publish,30000);
 const css=document.createElement('style');css.textContent=`#prof{max-height:88dvh;overflow:auto;border:2px solid #ffc933}#prof button{border:0;border-radius:12px;padding:9px 14px;margin:4px 2px;background:linear-gradient(#ffe27a,#f0a010);color:#142060;font-weight:700}#prof .bar{display:flex;justify-content:space-between;align-items:center}#card,#social{text-align:center}#prof details{margin:10px 0}`;document.head.append(css);
@@ -59,8 +59,8 @@ async function show(id){
     const d=p.data(),stars=Math.max(0,Math.min(5,Math.round(d.happy/20)||0)),n=level();if(me)myName=d.name;
     c.innerHTML=b.exists()&&b.data().byc===true?badge:'';
     add(c,'h3',d.name);
-    for(const t of ['🏅 '+L('Level ','লেভেল ')+(d.level||1),'🏙️ '+d.city,'👥 '+d.pop,'😊 '+'★'.repeat(stars)+'☆'.repeat(5-stars),'🎮 '+d.rating+' / 100'])add(c,'div',t);
-    if(me&&n<100){const [rp,rm,rh]=need(n+1);add(c,'small',L(`Next level: ${rp} residents, ${rm} missions`,`পরের লেভেল: ${rp} জন, ${rm} মিশন`)+(rh?` · 😊 ${rh}%`:''))}
+    for(const t of ['🏅 '+L('Level ','লেভেল ')+(d.level||1),'🏙️ '+d.city,'👥 '+d.pop,'😊 '+'★'.repeat(stars)+'☆'.repeat(5-stars),'🛡️ '+L('Safety ','সেফটি ')+(d.safety??40)+'%','🎮 '+d.rating+' / 100'])add(c,'div',t);
+    if(me&&n<100){const [rp,rm,rh,rs]=need(n+1);add(c,'small',L(`Next level: ${rp} residents, ${rm} missions`,`পরের লেভেল: ${rp} জন, ${rm} মিশন`)+(rh?` · 😊 ${rh}% · 🛡️ ${rs}%`:''))}
     const u=add(c,'small','UID: '+id);u.style.cssText='display:block;word-break:break-all;opacity:.7';
     if(!me){
       add(so,'button','⬅️ '+L('My profile','আমার প্রোফাইল'),()=>show(my));
@@ -89,6 +89,7 @@ window.bycReady(async()=>{
   const room=joinRoom||(prompt('Room code (share it with your friends, 6+ letters or numbers)')||'').trim().toLowerCase();
   joinRoom=null;
   if(!/^[a-z0-9]{6,20}$/.test(room))return null;
+  window.startMulti?.(room,auth.currentUser.uid);
   const path=p=>`rooms/${room}/${p}`;
   return {
     doc:p=>({set:d=>setDoc(doc(db,path(p)),d),onSnapshot:(ok,fail)=>onSnapshot(doc(db,path(p)),x=>ok({exists:x.exists(),data:()=>x.data()}),fail)}),
