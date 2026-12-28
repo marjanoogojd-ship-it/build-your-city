@@ -45,7 +45,7 @@ window.startMulti=(room,me)=>{
     call=Math.random().toString(36).slice(2);el('mic').textContent=BN?'🔴 কল কাটো':'🔴 Hang up';send();sync();
   };
   const timer=setInterval(()=>{
-    if(net)wasOn=true;else if(wasOn){clearInterval(timer);stops.forEach(f=>f());hang();deleteDoc(ref('pos',me)).catch(()=>{});window.peers={};list();el('mic').hidden=true;return}
+    if(net)wasOn=true;else if(wasOn){clearInterval(timer);stops.forEach(f=>f());hang();deleteDoc(ref('pos',me)).catch(()=>{});window.peers={};list();el('mic').hidden=true;el('roomcode').hidden=true;return}
     send();for(const id in window.peers)if(Date.now()-seen[id]>25000){delete window.peers[id];list();sync()}
   },1500);
 };

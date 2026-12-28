@@ -20,7 +20,7 @@ season=()=>[3,3,3,0,0,1,1,1,1,2,2,3][date().m];
 const count=t=>s.c.filter(x=>x&&x.t===t).length;
 function calc(){
   const sum=t=>s.c.reduce((a,x)=>a+(x&&x.t===t?x.l:0),0);
-  let pw=Math.floor(sum('power')*10*(season()===0?.8:1)),wt=sum('water')*12,on={house:0,shop:0,factory:0,school:0,hospital:0},why={},dirty=0;
+  let pw=Math.floor(sum('power')*10*(season()===0?.8:1)),wt=sum('water')*12,on={house:0,shop:0,factory:0,school:0,hospital:0,bank:0,bazaar:0,stadium:0,airport:0},why={},dirty=0;
   s.c.forEach((x,i)=>{
     if(!x||!(x.t in on))return;
     const miss=[];
@@ -33,10 +33,10 @@ function calc(){
   });
   let happy=Math.max(10,Math.min(100,55+sum('park')*4+on.school*7+on.hospital*8-dirty*6));
   const jam=s.p>count('road')*6+sum('bus')*100;
-  happy=Math.max(10,Math.min(100,happy+s.mood+sum('minar')*6+sum('stadium')*15+sum('bus')*3+sum('sbus')*3+sum('mosque')*6+sum('bazaar')*4+s.c.filter((x,i)=>x&&x.t==='station'&&near(i).some(isRail)).length*5-(jam?12:0)));
+  happy=Math.max(10,Math.min(100,happy+s.mood+sum('minar')*6+on.stadium*15+sum('bus')*3+sum('sbus')*3+sum('mosque')*6+on.bazaar*4+s.c.filter((x,i)=>x&&x.t==='station'&&near(i).some(isRail)).length*5-(jam?12:0)));
   const max=Math.round(on.house*12*(.5+happy/200));
-  const income=Math.round(20+s.p*happy/60+Math.min(on.shop,Math.floor(s.p/12))*30+Math.min(on.factory,Math.floor(s.p/20))*80-sum('park')*4-on.school*15-on.hospital*20+sum('stadium')*150+sum('airport')*(season()===3?600:400)-count('fire')*15);
-  return {happy,max,income:income+sum('bazaar')*150+sum('bank')*200,why,jam};
+  const income=Math.round(20+s.p*happy/60+Math.min(on.shop,Math.floor(s.p/12))*30+Math.min(on.factory,Math.floor(s.p/20))*80-sum('park')*4-on.school*15-on.hospital*20+Math.min(on.stadium,Math.floor(s.p/100))*150+Math.min(on.airport,Math.floor(s.p/250))*(season()===3?600:400)-count('fire')*15);
+  return {happy,max,income:income+Math.min(on.bazaar,Math.floor(s.p/40))*150+Math.min(on.bank,Math.floor(s.p/50))*200,why,jam};
 }
 const Q=[
  ['Build a power plant and a water tank',()=>count('power')&&count('water'),200],
@@ -304,7 +304,7 @@ function refresh(){
 async function join(){
   $('online').disabled=true;say('Connecting…');
   const db=window.claude?await window.claude.use('db'):null;
-  if(!db){say('Online play could not start. Sign in and try again.');$('online').disabled=false;return}
+  if(!db){say('You did not enter a room.');$('online').disabled=false;return}
   const solo=s;s=fresh();fit();cars=[];walkers=[];
   net={db,solo,players:{},tiles:Array(N*N).fill('null'),pot:3000,spent:0,last:3000,sz:8,sent:0,host:false,ready:false,off:[]};
   const got=new Set(),ok=k=>{got.add(k);if(got.size===3&&!net.ready){net.ready=true;meDoc();say('🌐 You joined the shared city!')}if(net.ready)refresh()};
@@ -315,14 +315,14 @@ async function join(){
   net.beat=setInterval(()=>{if(net.ready&&!document.hidden){meDoc();refresh()}},10000);
   $('online').disabled=false;$('online').textContent='↩️ Back to my own city';
 }
-function leave(){net.off.forEach(f=>f());clearInterval(net.beat);s=net.solo;net=null;fit();cars=[];walkers=[];$('name').value=s.name||'';$('online-list').textContent='';$('online').textContent='🌐 Play together';ui();draw()}
+function leave(){net.off.forEach(f=>f());clearInterval(net.beat);s=net.solo;net=null;fit();cars=[];walkers=[];$('name').value=s.name||'';$('online-list').textContent='';$('online').textContent='🌐 Room';ui();draw()}
 $('online').onclick=()=>net?leave():join();
 if(!window.claude){$('online').parentNode.style.display='none';document.querySelectorAll('#rules li').forEach(l=>{if(l.textContent.includes('🌐'))l.remove()})}
 let tick=0;
 const loop=()=>{
   if(document.hidden||$('rules').open||$('dem').open||!speed)return;
   const before=date(),was=season();s.t=(s.t||0)+speed;clock();draw();
-  if(date().d!==before.d){if(season()!==was)say(SE[season()]+' has started!'+['  Power is 20% lower in the heat.',' Put dams on the riverbank.',' Lovely weather.',' Watch out for fires.'][season()]);if(fest()){s.m+=500;say(fest()+' Festival income ৳500')}}
+  if(date().d!==before.d){if(season()!==was)say(SE[season()]+' has started!'+['  Power is 20% lower in the heat.',' Put dams next to riverside buildings.',' Lovely weather.',' Watch out for fires.'][season()]);if(fest()){s.m+=500;say(fest()+' Festival income ৳500')}}
   ambient();tick+=speed;if(tick<60)return;tick=0;
   const r=calc();s.d++;s.m=Math.max(0,s.m+r.income);
   s.p+=Math.sign(r.max-s.p)*Math.min(6,Math.abs(r.max-s.p));

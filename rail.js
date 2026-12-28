@@ -128,18 +128,21 @@ const centre=i=>[i%N+.5,(i/N|0)+.5];
 function startEvent(kind,i){const from=tiles(kind==='fire'?'fire':'police')[0];ev[kind]={i,from,t:Date.now()};
   if(kind==='fire')tell('🔥 Fire! '+(from===undefined?'Build a fire station!':'The fire brigade is coming.'),'🔥 আগুন! '+(from===undefined?'ফায়ার স্টেশন বানাও!':'দমকল আসছে।'));
   else tell('🚨 Bank robbery! '+(from===undefined?'There is no police station!':'Police are on the way.'),'🚨 ব্যাংকে চুরি! '+(from===undefined?'পুলিশ স্টেশন নেই!':'পুলিশ যাচ্ছে।'))}
+let evNet=null;
 setInterval(()=>{
-  if(net||!speed||document.hidden)return;
+  if(net!==evNet){evNet=net;delete ev.fire;delete ev.rob}
+  if(net&&!net.host){delete ev.fire;return}
+  if(!speed||document.hidden)return;
   const now=Date.now(),f=ev.fire,r=ev.rob;
   if(f){const age=now-f.t;
     if(!s.c[f.i])delete ev.fire;
     else if(f.from!==undefined&&age>9000){delete ev.fire;tell('💧 The fire is out!','💧 আগুন নিভে গেছে!')}
     else if(f.from===undefined&&age>12000){s.c[f.i]=null;delete ev.fire;tell('The building burned down.','বিল্ডিংটা পুড়ে গেল।')}}
-  else if(Math.random()<1/120){const l=s.c.map((x,i)=>x&&!['road','rail','dam','fire'].includes(x.t)?i:-1).filter(i=>i>=0);if(l.length>3)startEvent('fire',l[Math.random()*l.length|0])}
+  else if(!net&&Math.random()<1/120){const l=s.c.map((x,i)=>x&&!['road','rail','dam','fire'].includes(x.t)?i:-1).filter(i=>i>=0);if(l.length>3)startEvent('fire',l[Math.random()*l.length|0])}
   if(r){if(now-r.t>8000){delete ev.rob;
       if(r.from!==undefined)tell('👮 Police caught the thief!','👮 পুলিশ চোর ধরেছে!');
       else{const lost=Math.min(2000,Math.floor(s.m/10));s.m-=lost;tell('💸 The thief escaped with ৳'+lost,'💸 চোর ৳'+lost+' নিয়ে পালাল')}}}
-  else if(Math.random()<1/90){const b=tiles('bank');if(b.length)startEvent('rob',b[Math.random()*b.length|0])}
+  else if(!net&&Math.random()<1/90){const b=tiles('bank');if(b.length)startEvent('rob',b[Math.random()*b.length|0])}
 },1000);
 /* the engine drives along x first, then along z, and stops beside the target */
 function drive(e){const [a,b]=centre(e.from),[c,d]=centre(e.i),k=Math.min(1,(Date.now()-e.t)/4500),x=Math.abs(c-a),z=Math.abs(d+.7-b),p=k*(x+z);
