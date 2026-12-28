@@ -138,11 +138,11 @@ setInterval(()=>{
     if(!s.c[f.i])delete ev.fire;
     else if(f.from!==undefined&&age>9000){delete ev.fire;tell('💧 The fire is out!','💧 আগুন নিভে গেছে!')}
     else if(f.from===undefined&&age>12000){s.c[f.i]=null;delete ev.fire;tell('The building burned down.','বিল্ডিংটা পুড়ে গেল।')}}
-  else if(!net&&Math.random()<1/120){const l=s.c.map((x,i)=>x&&!['road','rail','dam','fire'].includes(x.t)?i:-1).filter(i=>i>=0);if(l.length>3)startEvent('fire',l[Math.random()*l.length|0])}
+  else if((!net||net.mine)&&Math.random()<1/120){const l=s.c.map((x,i)=>x&&!['road','rail','dam','fire'].includes(x.t)?i:-1).filter(i=>i>=0);if(l.length>3)startEvent('fire',l[Math.random()*l.length|0])}
   if(r){if(now-r.t>8000){delete ev.rob;
       if(r.from!==undefined)tell('👮 Police caught the thief!','👮 পুলিশ চোর ধরেছে!');
       else{const lost=Math.min(2000,Math.floor(s.m/10));s.m-=lost;tell('💸 The thief escaped with ৳'+lost,'💸 চোর ৳'+lost+' নিয়ে পালাল')}}}
-  else if(!net&&Math.random()<1/90){const b=tiles('bank');if(b.length)startEvent('rob',b[Math.random()*b.length|0])}
+  else if((!net||net.mine)&&Math.random()<1/90){const b=tiles('bank');if(b.length)startEvent('rob',b[Math.random()*b.length|0])}
 },1000);
 /* the engine drives along x first, then along z, and stops beside the target */
 function drive(e){const [a,b]=centre(e.from),[c,d]=centre(e.i),k=Math.min(1,(Date.now()-e.t)/4500),x=Math.abs(c-a),z=Math.abs(d+.7-b),p=k*(x+z);

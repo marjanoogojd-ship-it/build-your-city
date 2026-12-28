@@ -7,7 +7,7 @@ let s=fresh(),tool='road',speed=1,sound=true,armed=false,cars=[],walkers=[],hove
 function fit(){const n=Math.max(12,s.sz||8),old=Math.round(Math.sqrt(s.c.length));if(old!==n){const c=Array(n*n).fill(null);s.c.forEach((x,i)=>{if(x)c[(i/old|0)*n+i%old]=x});s.c=c}N=n}
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.c&&Number.isInteger(Math.sqrt(v.c.length))&&v.c.length>=144){s=v;fit()}}catch(e){}
 let net=null;
-const save=()=>{if(net){push();return}try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const save=()=>{if(net){push();if(net.mine)try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){};return}try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const say=t=>$('msg').textContent=t;
 const beep=(f,vol=.08,len=.18)=>{if(!sound)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+len);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+len+.02)}catch(e){}};
 const near=i=>[i-N,i+N,i%N?i-1:-1,i%N<N-1?i+1:-1].filter(j=>j>=0&&j<N*N);
@@ -221,7 +221,7 @@ const landPrice=()=>1000*(s.sz-6);
 function act(i){
   const c=s.c[i];
   const pay=n=>{if(s.m<n){say('টাকা কম। লাগবে ৳'+bn(n));beep(150);return false}s.m-=n;return true};
-  if(tool==='land'){if(net&&s.sz>=12){say('অনলাইনে আর জমি কেনা যায় না।');return}const n=landPrice();if(!pay(n))return;s.sz+=2;fit();say('🗺️ নতুন জমি কেনা হলো!');beep(900);ui();save();return}
+  if(tool==='land'){if(net&&s.sz>=12&&(!net.mine||net.guests)){say('অনলাইনে আর জমি কেনা যায় না।');return}const n=landPrice();if(!pay(n))return;s.sz+=2;fit();if(net)net.tiles=[];say('🗺️ নতুন জমি কেনা হলো!');beep(900);ui();save();return}
   if(!owned(i)){say('এই জমি এখনো তোমার না। 🗺️ জমি কেনো চাপো, তারপর মানচিত্রে চাপো।');return}
   if(LOCK[tool]&&s.p<LOCK[tool]&&!c){say(`🔒 ${T[tool][1]} খুলবে ${bn(LOCK[tool])} জন বাসিন্দা হলে।`);return}
   if(river(i)&&!c&&!['road','rail','info','del','up'].includes(tool)){say('নদীতে শুধু 🛣️ রাস্তা দিয়ে সেতু বানানো যায়।');return}
@@ -292,31 +292,33 @@ function push(){
   if(d){if(net.eco)net.pot+=d;else{net.spent-=d;net.players[me]={...net.players[me],spent:net.spent};meDoc()}net.last=s.m}
   s.c.forEach((c,i)=>{const j=JSON.stringify(c);if(j!==net.tiles[i]){net.tiles[i]=j;write('tiles/'+i,{v:j})}});
   if(s.sz!==net.sz){net.sz=s.sz;meDoc()}
-  if(net.host&&Date.now()-net.sent>3000){net.sent=Date.now();write('game/state',{pot:net.pot,p:s.p,d:s.d,t:s.t,q:s.q,sz:s.sz,mood:s.mood,name:s.name||''})}
+  if(net.host&&Date.now()-net.sent>(net.guests?3000:60000)){net.sent=Date.now();write('game/state',{pot:net.pot,p:s.p,d:s.d,t:s.t,q:s.q,sz:s.sz,mood:s.mood,name:s.name||''})}
 }
 function refresh(){
   const live=Object.entries(net.players).filter(([k,p])=>k===me||Date.now()-p.seen<30000);
-  net.host=live.map(a=>a[0]).sort()[0]===me;
+  net.host=!!net.mine;net.guests=live.length-1;
   $('online-list').textContent='🟢 অনলাইনে: '+live.map(([k,p])=>k===me?'তুমি':p.name).join(', ');
   s.sz=Math.max(s.sz,...Object.values(net.players).map(p=>p.sz||8));net.sz=s.sz;
-  s.m=net.pot-total();net.last=s.m;ui();draw();
+  s.m=net.pot-total();net.last=s.m;ui();draw();if(net.mine)try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
 }
 async function join(){
   $('online').disabled=true;say('সংযোগ হচ্ছে…');
   const db=window.claude?await window.claude.use('db'):null;
   if(!db){say('কোনো রুমে ঢোকা হয়নি।');$('online').disabled=false;return}
-  const solo=s;s=fresh();fit();cars=[];walkers=[];
-  net={db,solo,players:{},tiles:Array(N*N).fill('null'),pot:3000,spent:0,last:3000,sz:8,sent:0,host:false,ready:false,off:[]};
-  const got=new Set(),ok=k=>{got.add(k);if(got.size===3&&!net.ready){net.ready=true;meDoc();say('🌐 তুমি সবার শহরে ঢুকেছ!')}if(net.ready)refresh()};
+  const solo=s,mine=!!window.bycMine;if(!mine){s=fresh();fit()}cars=[];walkers=[];
+  if(!mine){const first=await new Promise(r=>{let done=false;const off=db.doc('game/state').onSnapshot(sn=>{if(done)return;done=true;r(sn.exists?sn.data():null);setTimeout(()=>off&&off())},()=>r(null))});
+    if(first&&first.sz>s.sz){s.sz=first.sz;fit()}}
+  net={db,solo,players:{},tiles:Array(N*N).fill('null'),mine,pot:mine?solo.m:3000,spent:0,last:mine?solo.m:3000,sz:s.sz,sent:0,host:false,ready:false,off:[]};
+  const got=new Set(),ok=k=>{got.add(k);if(got.size===3&&!net.ready){net.ready=true;meDoc();if(net.mine){refresh();net.host=true;net.sent=0;push()}say('🌐 তুমি সবার শহরে ঢুকেছ!')}if(net.ready)refresh()};
   const fail=()=>say('⚠️ সংযোগে সমস্যা হচ্ছে।');
   net.off.push(db.doc('game/state').onSnapshot(sn=>{if(sn.exists){const d=sn.data();if(!net.host){Object.assign(s,{p:d.p,d:d.d,t:d.t,q:d.q,mood:d.mood,name:d.name});s.sz=Math.max(s.sz,d.sz);net.pot=d.pot;$('name').value=d.name}}ok('s')},fail));
   net.off.push(db.collection('tiles').onSnapshot(sn=>{sn.docs.forEach(x=>{const i=+x.id,j=x.data().v;if(i>=0&&i<N*N&&j!==net.tiles[i]){net.tiles[i]=j;s.c[i]=JSON.parse(j)}});ok('t')},fail));
   net.off.push(db.collection('players').onSnapshot(sn=>{sn.docs.forEach(x=>{if(x.id!==me)net.players[x.id]=x.data();else net.players[me]={...x.data(),spent:net.spent}});ok('p')},fail));
   net.beat=setInterval(()=>{if(net.ready&&!document.hidden){meDoc();refresh()}},10000);
-  $('online').disabled=false;$('online').textContent='↩️ একার শহরে ফেরো';
+  $('online').disabled=false;$('online').textContent=net.mine?'🌐 রুম':'↩️ একার শহরে ফেরো';
 }
-function leave(){net.off.forEach(f=>f());clearInterval(net.beat);s=net.solo;net=null;fit();cars=[];walkers=[];$('name').value=s.name||'';$('online-list').textContent='';$('online').textContent='🌐 রুম';ui();draw()}
-$('online').onclick=()=>net?leave():join();
+function leave(){net.off.forEach(f=>f());clearInterval(net.beat);if(!net.mine)s=net.solo;net=null;fit();cars=[];walkers=[];$('name').value=s.name||'';$('online-list').textContent='';$('online').textContent='🌐 রুম';ui();draw()}
+$('online').onclick=()=>{if(net&&!net.mine)return leave();if(net)leave();join()};
 if(!window.claude){$('online').parentNode.style.display='none';document.querySelectorAll('#rules li').forEach(l=>{if(l.textContent.includes('🌐'))l.remove()})}
 let tick=0;
 const loop=()=>{
@@ -339,6 +341,7 @@ $('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊':'🔇'};
 $('zoom').onclick=()=>{$('c').style.width=$('c').style.width==='200%'?'100%':'200%'};
 $('help').onclick=()=>$('rules').showModal();
 $('reset').onclick=e=>{
+  if(net&&net.mine&&!net.guests)leave();
   if(net){say('সবার শহর একা মোছা যাবে না।');return}
   if(!armed){armed=true;e.target.textContent='সব মুছে যাবে, আবার চাপো';setTimeout(()=>{armed=false;e.target.textContent='🔄 নতুন শহর'},3000);return}
   armed=false;e.target.textContent='🔄 নতুন শহর';s=fresh();fit();cars=[];walkers=[];$('name').value='';save();ui();draw();
