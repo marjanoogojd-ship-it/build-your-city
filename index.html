@@ -24,7 +24,7 @@
 <p style="margin:4px 0"><button id="zoom">🔎 Zoom</button></p><div style="overflow:auto"><canvas id="c" width="960" height="640" aria-label="City map"></canvas></div>
 <p></p>
 <div id="tools"></div>
-<p><button id="reset">🔄 New city</button></p>
+<p><button id="savenow">💾 Save</button> <button id="reset">🔄 New city</button></p>
 </main>
 <dialog id="rules">
 <form method="dialog" style="position:sticky;top:0;text-align:right"><button aria-label="Close" style="font-size:1.6rem;line-height:1;padding:4px 14px;background:#e0333c;color:#fff">✕</button></form>
@@ -50,8 +50,8 @@
 <dialog id="pic"><form method="dialog" style="text-align:right"><button aria-label="Close">✕</button></form><h2 id="pt"></h2><img id="photo" alt="City photo" style="width:100%"><p>Press and hold the picture to save it.</p></dialog>
 <script>window.byc=new Promise(r=>window.bycReady=r);window.claude={use:()=>window.byc.then(f=>f())}</script>
 <script src="rail.js"></script>
-<script src="script.js?v=5"></script>
-<script src="fps.js?v=5"></script>
+<script src="script.js?v=6"></script>
+<script src="fps.js?v=6"></script>
 <script type="module" src="online.js"></script>
 <script type="module" src="multi.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>

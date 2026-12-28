@@ -298,7 +298,7 @@ function price(i){const c=s.c[i];
   if(tool==='land')return landPrice();
   if(tool==='up')return c&&c.t!=='road'&&c.l<3?T[c.t][2]*c.l:0;
   if(['info','del'].includes(tool)||c)return 0;
-  return river(i)&&tool==='road'?100:T[tool][2];
+  return river(i)&&tool==='road'?300:T[tool][2];
 }
 function place(){
   const i=sel.i,before=JSON.stringify(s.c[i]),money=s.m;
@@ -359,7 +359,7 @@ function bar(){
   $('cats').innerHTML='';$('hot').innerHTML='';
   CATS.forEach(([e,n],k)=>{const b=document.createElement('button');b.textContent=e+' '+n;b.setAttribute('aria-pressed',k===cat);b.onclick=()=>{cat=k;bar()};$('cats').append(b)});
   for(const k of CATS[cat][2]){const b=document.createElement('button');b.dataset.g=cat;b.setAttribute('aria-pressed',k===tool);
-    b.innerHTML=`<b>${T[k][0]}</b>${T[k][1]}<small>${T[k][2]?'৳'+bn(T[k][2])+(k==='road'?' · Bridge ৳'+bn(100):''):'&nbsp;'}</small>`;
+    b.innerHTML=`<b>${T[k][0]}</b>${T[k][1]}<small>${T[k][2]?'৳'+bn(T[k][2])+(k==='road'?' · Bridge ৳'+bn(300):''):'&nbsp;'}</small>`;
     b.onclick=()=>{tool=tool===k?null:k;sel=null;bar()};$('hot').append(b)}
 }
 [...$('tools').children].forEach((b,i)=>b.dataset.g=CATS.findIndex(c=>c[2].includes(Object.keys(T)[i])));
