@@ -1,4 +1,4 @@
-const T={road:['🛣️','Road',20],house:['🏠','House',100],shop:['🏪','Shop',200],factory:['🏭','Factory',400],power:['⚡','Power',400],water:['💧','Water',300],park:['🌳','Park',150],school:['🏫','School',350],hospital:['🏥','Hospital',500],fire:['🚒','Fire',400],dam:['🧱','Dam',150],bus:['🚌','Bus depot',300],sbus:['🚸','School bus',350],mosque:['🕌','Mosque',600],minar:['🗼','Minaret',800],stadium:['🏟️','Stadium',2000],airport:['✈️','Airport',4000],land:['🗺️','Buy land'],up:['⬆️','Upgrade'],info:['🔍','Info'],del:['🧹','Demolish']};
+const T={road:['🛣️','Road',20],rail:['🛤️','Rail line',50],house:['🏠','House',100],shop:['🏪','Shop',200],factory:['🏭','Factory',400],power:['⚡','Power',400],water:['💧','Water',300],park:['🌳','Park',150],school:['🏫','School',350],hospital:['🏥','Hospital',500],fire:['🚒','Fire',400],dam:['🧱','Dam',150],bus:['🚌','Bus depot',300],sbus:['🚸','School bus',350],mosque:['🕌','Mosque',600],minar:['🗼','Minaret',800],stadium:['🏟️','Stadium',2000],airport:['✈️','Airport',4000],land:['🗺️','Buy land'],up:['⬆️','Upgrade'],info:['🔍','Info'],del:['🧹','Demolish']};
 let N=12;const RIV=5,LOCK={stadium:100,airport:250},SE=['☀️ Summer','🌧️ Monsoon','🌾 Autumn','❄️ Winter'],KEY='nijer-shohor-3',$=id=>document.getElementById(id);
 const bn=n=>Math.round(n).toLocaleString('en-US');
 const fresh=()=>({m:3000,p:0,d:1,c:Array(N*N).fill(null),q:0,t:0,name:'',sz:8,mood:0});
@@ -129,6 +129,7 @@ function details(t,x,y,w,h){const top=y-h;
   if(t!=='water'){oval(x-w+4,y+4,6,7,'#4f9a45');oval(x+w-4,y+4,6,7,'#5aaa4c')}}
 function building(t,l,x,y,i,night){
   if(t!=='park')oval(x+8,y+5,34,15,'#00000030');
+  if(sprite2d(t,l,x,y)){if(l>1)emoji('⭐'.repeat(l-1),x,y+18,10);return}
   if(t==='house'){cottage(g,x,y,(s.c[i].r||0)+view,l,night,1,i);if(l>1)emoji('⭐'.repeat(l-1),x,y+18,10);return}
   if(t==='park'){for(let k=0;k<2+l;k++){const a=x+[-18,14,0,-2,16][k],b=y+[0,2,-10,10,-6][k];g.fillStyle='#6b4a2b';g.fillRect(a-2,b-10,4,10);g.fillStyle=k%2?'#1f8a4c':'#2fae60';g.beginPath();g.arc(a,b-16,9,0,7);g.fill()}return}
   ang=(s.c[i].r||0)+view;
@@ -158,8 +159,9 @@ function draw(){
   [[0,0],[N,0],[N,N],[0,N]].forEach((a,k,c)=>{const p=P(...a),q=P(...c[(k+1)%4]);if(p[1]+q[1]>2*P(N/2,N/2)[1])poly([p,q,[q[0],q[1]+20],[p[0],p[1]+20]],p[0]>q[0]?'#7a5a36':'#96704a')});
   s.c.forEach((c,i)=>{
     const u=i%N,v=i/N|0,d=[P(u,v),P(u+1,v),P(u+1,v+1),P(u,v+1)];
-    poly(d,i===hover?'#ffe08a':c&&c.t==='road'?'#555d66':river(i)?'#3a9fd0':!owned(i)?'#5f7d55':season()===3?((u+v)%2?'#b9c9a0':'#c5d3ac'):season()===2?((u+v)%2?'#b5c255':'#c0cc60'):(u+v)%2?'#8cc665':'#97d070');
-    if(c&&c.t==='road'){g.strokeStyle='#f5e9a8';g.setLineDash([5,5]);g.lineWidth=2;for(const j of near(i))if(is(j,'road')){g.beginPath();g.moveTo(...P(u+.5,v+.5));g.lineTo(...P((u+j%N)/2+.5,(v+(j/N|0))/2+.5));g.stroke()}g.setLineDash([])}
+    poly(d,i===hover?'#ffe08a':c&&c.t==='road'?'#7d8287':river(i)?'#3a9fd0':!owned(i)?'#5f7d55':season()===3?((u+v)%2?'#b9c9a0':'#c5d3ac'):season()===2?((u+v)%2?'#b5c255':'#c0cc60'):(u+v)%2?'#8cc665':'#97d070');
+    if(c&&c.t==='road'){if(!river(i))for(const [a,b,j] of [[[0,.07],[1,.07],i-N],[[0,.93],[1,.93],i+N],[[.07,0],[.07,1],i%N?i-1:-1],[[.93,0],[.93,1],i%N<N-1?i+1:-1]])if(!is(j,'road')){g.strokeStyle='#ffb300';g.lineWidth=3;g.beginPath();g.moveTo(...P(u+a[0],v+a[1]));g.lineTo(...P(u+b[0],v+b[1]));g.stroke()}g.strokeStyle='#fff';g.setLineDash([5,5]);g.lineWidth=2;for(const j of near(i))if(is(j,'road')){g.beginPath();g.moveTo(...P(u+.5,v+.5));g.lineTo(...P((u+j%N)/2+.5,(v+(j/N|0))/2+.5));g.stroke()}g.setLineDash([])}
+    if(c&&c.t==='rail')rails2d(i);
   });
   for(let v=0;v<N;v++){const [x,y]=P(RIV+.5,v+.5),w=Math.sin(Date.now()/400+v)*7;g.strokeStyle='#ffffff90';g.lineWidth=2;g.beginPath();g.arc(x+w,y,9,.3,2.8);g.stroke()}
   const boat=(Date.now()/9000)%1*s.sz;const bp=P(RIV+.5,boat);emoji('⛵',bp[0],bp[1],24);
@@ -186,14 +188,15 @@ function draw(){
     const u=i%N,v=i/N|0;if(!c){if(!river(i)&&owned(i)&&i*7%11<2){const [x,y]=P(i%N+.5,(i/N|0)+.5);oval(x+3,y+2,9,4,'#0003');
       if(i%3){g.fillStyle='#7a5330';g.fillRect(x-2,y-10,4,11);oval(x,y-16,9,10,season()===2?'#c9a23a':'#3f9a4c');oval(x-3,y-19,5,5,'#ffffff30')}
       else for(let k=0;k<5;k++)oval(x+Math.cos(k*2)*11,y+Math.sin(k*2)*5,2.2,2.2,['#ff5d8f','#ffd23f','#fff'][k%3])}return}
-    if(c.t==='road')return;
+    if(c.t==='road'||c.t==='rail')return;
     const [x,y]=P(u+.5,v+.5),q=Math.min(1,(Date.now()-(c.born||0))/500);
     building(c.t,c.l,x,y-(1-q)*(1-q)*90,i,night);
     if(q<1)for(let k=0;k<6;k++)oval(x+Math.cos(k)*40*q,y+Math.sin(k)*18*q,8*(1-q)+2,6*(1-q)+2,'#e8dcc0aa');
     if(r.why[i])emoji('❗',x,y-50,22);
   });
+  train2d();
   if(night){g.fillStyle='#0a144066';g.fillRect(0,0,960,640);g.globalCompositeOperation='lighter';
-    s.c.forEach((c,i)=>{if(!c)return;const [x,y]=P(i%N+.5,(i/N|0)+.5),road=c.t==='road';if(road&&i%2)return;const gl=g.createRadialGradient(x,y-14,1,x,y-14,road?26:40);gl.addColorStop(0,road?'#ffd97a99':'#ffb34755');gl.addColorStop(1,'#0000');g.fillStyle=gl;g.fillRect(x-40,y-54,80,80)});
+    s.c.forEach((c,i)=>{if(!c)return;const [x,y]=P(i%N+.5,(i/N|0)+.5),road=c.t==='road';if(c.t==='rail'||road&&i%2)return;const gl=g.createRadialGradient(x,y-14,1,x,y-14,road?26:40);gl.addColorStop(0,road?'#ffd97a99':'#ffb34755');gl.addColorStop(1,'#0000');g.fillStyle=gl;g.fillRect(x-40,y-54,80,80)});
     g.globalCompositeOperation='source-over'}
   for(let k=0;k<4&&!night;k++){const x=(Date.now()/25+k*42)%1100-60,y=90+k*14+Math.sin(Date.now()/300+k)*8;g.strokeStyle='#333';g.lineWidth=2;g.beginPath();g.moveTo(x-7,y-4);g.quadraticCurveTo(x-3,y-6,x,y);g.quadraticCurveTo(x+3,y-6,x+7,y-4);g.stroke()}
   if(count('airport'))emoji('✈️',(Date.now()/12)%1400-200,50,30);
@@ -209,7 +212,7 @@ function clock(){const x=date(),H=hour(),hh=Math.floor(H),mm=Math.floor((H-hh)*6
   $('clock').textContent=`📅 ${bn(x.d)} ${MON[x.m]} ${x.y.toLocaleString('en-US',{useGrouping:false})}  🕒 ${part} ${bn(hh%12||12)}:${mm?bn(mm):'00'}`}
 function ui(){clock();
   const r=calc();
-  $('stats').innerHTML=[['💰 ৳',s.m],['👥 ',s.p],['😊 %',r.happy],['📈 ৳',r.income],[SE[season()]+' ',null],['🏗️ Buildings ',s.c.filter(x=>x&&x.t!=='road').length]].map(a=>`<div>${a[0]}${a[1]===null?'':bn(a[1])}</div>`).join('');
+  $('stats').innerHTML=[['💰 ৳',s.m],['👥 ',s.p],['😊 %',r.happy],['📈 ৳',r.income],[SE[season()]+' ',null],['🏗️ Buildings ',s.c.filter(x=>x&&x.t!=='road'&&x.t!=='rail').length]].map(a=>`<div>${a[0]}${a[1]===null?'':bn(a[1])}</div>`).join('');
   const q=Q[s.q];
   $('mission').textContent=q?`🎯 Mission ${bn(s.q+1)}: ${q[0]} (reward ৳${bn(q[2])})`:'🏆 All missions done! You are the best mayor.';
   if(q&&(!net||net.host)&&q[1]()){s.m+=q[2];if(net){net.pot+=q[2];net.last+=q[2]}s.q++;say('🎉 Mission complete! Reward added.');beep(880);save();ui()}
@@ -221,16 +224,16 @@ function act(i){
   if(tool==='land'){if(net&&s.sz>=12){say('Land cannot be bought online any more.');return}const n=landPrice();if(!pay(n))return;s.sz+=2;fit();say('🗺️ New land bought!');beep(900);ui();save();return}
   if(!owned(i)){say('This land is not yours yet. Tap 🗺️ Buy land, then tap the map.');return}
   if(LOCK[tool]&&s.p<LOCK[tool]&&!c){say(`🔒 ${T[tool][1]} unlocks at ${bn(LOCK[tool])} residents.`);return}
-  if(river(i)&&!c&&!['road','info','del','up'].includes(tool)){say('Only a 🛣️ road (bridge) can go on the river.');return}
+  if(river(i)&&!c&&!['road','rail','info','del','up'].includes(tool)){say('Only a 🛣️ road (bridge) can go on the river.');return}
   if(tool==='info')say(!c?'Empty land.':`${T[c.t][1]}, level ${bn(c.l)}। ${calc().why[i]?'Missing: '+calc().why[i]:'All good.'}`);
   else if(tool==='del'){if(!c)return;s.m+=T[c.t][2]*c.l/4;s.c[i]=null;say('Demolished.');beep(200)}
   else if(tool==='up'){
-    if(!c||c.t==='road'){say('Tap a building to upgrade it.');return}
+    if(!c||c.t==='road'||c.t==='rail'){say('Tap a building to upgrade it.');return}
     if(c.t==='fire'||c.t==='dam'){say('This needs no upgrade.');return}
     if(c.l>=3){say('It is at the highest level.');return}
     const n=T[c.t][2]*c.l;if(!pay(n))return;c.l++;say(`level ${bn(c.l)} done, cost ৳${bn(n)}`);beep(700);
   }else if(c)say('That tile is taken.');
-  else if(pay(river(i)?100:T[tool][2])){s.c[i]={t:tool,l:1,r:0,born:Date.now()};say(T[tool][1]+' built.');beep(520)}
+  else if(pay(river(i)&&tool==='road'?100:T[tool][2])){s.c[i]={t:tool,l:1,r:0,born:Date.now()};say(T[tool][1]+' built.');beep(520)}
   ui();save();
 }
 let drag=null;
@@ -252,7 +255,7 @@ $('c').onpointerup=e=>{if(!drag)return;
 $('c').onpointercancel=()=>drag=null;
 for(const k in T){const b=document.createElement('button');b.innerHTML=`<b>${T[k][0]}</b>${T[k][1]}${T[k][2]?' ৳'+bn(T[k][2]):''}`;b.setAttribute('aria-pressed',k===tool);b.onclick=()=>{tool=k;[...$('tools').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};$('tools').append(b)}
 function disaster(){
-  const list=s.c.map((x,i)=>x&&!['road','dam','fire'].includes(x.t)?i:-1).filter(i=>i>=0);
+  const list=s.c.map((x,i)=>x&&!['road','rail','dam','fire'].includes(x.t)?i:-1).filter(i=>i>=0);
   if(season()===1){const v=list.filter(i=>Math.abs(i%N-RIV)===1&&!near(i).some(j=>is(j,'dam')));if(v.length){const i=v[Math.random()*v.length|0];say(`🌊 Flood! ${T[s.c[i].t][1]} washed away!`);s.c[i]=null}else say('🌊 A flood came, but the city is safe!')}
   else if(count('fire'))say('🔥 A fire broke out, but the fire service put it out!');
   else if(list.length){const i=list[Math.random()*list.length|0];say(`🔥 Fire! ${T[s.c[i].t][1]} burned down! Build a fire station.`);s.c[i]=null}
