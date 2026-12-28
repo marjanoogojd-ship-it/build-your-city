@@ -88,7 +88,7 @@ function at(ox,oy,oz,a){const C=Math.cos(a),S=Math.sin(a),P=(x,y,z)=>[ox+x*C+z*S
   return {box,roof,cone,ball,P}}
 
 /* ---------- শহর ---------- */
-const bh=c=>{const l=c.l-1;return ({rail:0,road:0,park:0,house:.42+l*.22,shop:.5+l*.25,factory:.55+l*.22,power:.45+l*.2,water:1+l*.2,school:.55+l*.25,hospital:.7+l*.28,fire:.55+l*.12,dam:.28+l*.06,bus:.45+l*.1,sbus:.45+l*.1,mosque:.95+l*.2,minar:1.7+l*.3,stadium:.5+l*.1,airport:.4+l*.1})[c.t]};
+const bh=c=>{const l=c.l-1;return ({rail:0,road:0,park:0,house:[.72,2.3,2.45][l],shop:.5+l*.25,factory:.55+l*.22,power:.45+l*.2,water:1+l*.2,school:.55+l*.25,hospital:.7+l*.28,fire:.55+l*.12,dam:.28+l*.06,bus:.45+l*.1,sbus:.45+l*.1,mosque:.95+l*.2,minar:1.7+l*.3,stadium:.5+l*.1,airport:.4+l*.1})[c.t]};
 const half=c=>c.t==='minar'?.2:c.t==='water'?.24:.36;
 function windows(o,w,d,h,from=.12){o.box(0,0,0,w+.03,.06,d+.03,'#8f887b');o.box(0,h-.035,0,w+.035,.035,d+.035,'#eee9dc');
   for(let y=from;y<h-.17;y+=.24)for(const k of [-w/4,w/4]){for(const q of [1,-1]){o.box(k,y-.012,q*(d/2+.004),.145,.155,.008,'#f4f1e8');o.box(k,y,q*(d/2+.011),.115,.13,.008,'#5f93b8',1);o.box(k,y,q*(d/2+.017),.012,.13,.006,'#f4f1e8');
